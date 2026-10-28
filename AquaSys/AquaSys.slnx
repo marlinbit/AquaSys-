@@ -1,4 +1,4 @@
-﻿<Solution>
+<Solution>
   <Folder Name="/API/" />
   <Folder Name="/CORE/">
     <Project Path="CORE/AquaSys.Aplication/AquaSys.Aplication.csproj" />
