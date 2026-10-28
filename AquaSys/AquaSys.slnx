@@ -1,9 +1,10 @@
-<Solution>
+﻿<Solution>
   <Folder Name="/API/" />
   <Folder Name="/CORE/">
-    <Project Path="AquaSys.Aplication/AquaSys.Aplication.csproj" />
-    <Project Path="AquaSys.Domain/AquaSys.Domain.csproj" />
+    <Project Path="CORE/AquaSys.Aplication/AquaSys.Aplication.csproj" />
+    <Project Path="CORE/AquaSys.Domain/AquaSys.Domain.csproj" />
   </Folder>
   <Folder Name="/INFRASTRUCTURE/" />
   <Folder Name="/TEST/" />
 </Solution>
+
