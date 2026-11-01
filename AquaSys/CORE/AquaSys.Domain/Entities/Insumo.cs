@@ -58,5 +58,26 @@ public class Insumo
     public virtual ICollection<EntradaAlmacen> EntradasAlmacen { get; set; } = new List<EntradaAlmacen>();
     public virtual ICollection<RegistroAlimentacion> ConsumosAlimentacion { get; set; } = new List<RegistroAlimentacion>();
     public virtual ICollection<AplicacionSanitaria> ConsumosSanitarios { get; set; } = new List<AplicacionSanitaria>();
+    // Agrega esto al final de tu clase Insumo
+    public void RegistrarEntrada(EntradaAlmacen entrada)
+    {
+        // 1. Mandamos a la entrada a calcular sus propios totales
+        entrada.ProcesarCalculos();
+
+        // 2. Sumamos las libras al stock actual de este insumo
+        StockActualLibras += entrada.CantidadLibrasSumadas;
+
+        // 3. Actualizamos el equivalente en quintales
+        if (Categoria == "Alimento Balanceado")
+        {
+            StockActualQuintales = StockActualLibras / 100m;
+        }
+
+        // 4. Verificamos si la alerta de stock crítico debe apagarse
+        if (StockActualLibras > UmbralMinimoLibras)
+        {
+            AlertaStockCriticoActiva = false;
+        }
+    }
 }
 
