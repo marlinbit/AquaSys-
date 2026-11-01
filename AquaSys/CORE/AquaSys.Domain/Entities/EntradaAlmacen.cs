@@ -51,5 +51,26 @@ public class EntradaAlmacen
     [Required]
     public int UsuarioPropietarioId { get; set; }
     public virtual Usuario UsuarioPropietario { get; set; } = null!;
+    // Agrega esto al final de tu clase EntradaAlmacen
+    public void ProcesarCalculos()
+    {
+        if (CantidadQuintales <= 0 || CostoUnitario <= 0)
+        {
+            throw new ArgumentException("La cantidad y el costo deben ser mayores a cero.");
+        }
+
+        // Si es alimento, convertimos quintales a libras (1 qq = 100 lb)
+        if (TipoEntrada == "Alimento por Quintales")
+        {
+            CantidadLibrasSumadas = CantidadQuintales * 100m;
+        }
+        else
+        {
+            CantidadLibrasSumadas = CantidadQuintales; // Para insumos por unidad
+        }
+
+        // Calculamos el gasto total de la factura
+        CostoTotalGasto = CantidadQuintales * CostoUnitario;
+    }
 }
 
