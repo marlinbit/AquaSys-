@@ -5,6 +5,8 @@
     <Project Path="CORE/AquaSys.Domain/AquaSys.Domain.csproj" />
   </Folder>
   <Folder Name="/INFRASTRUCTURE/" />
-  <Folder Name="/TEST/" />
+  <Folder Name="/TEST/">
+    <Project Path="TEST/AquaSys.Tests/AquaSys.Tests.csproj" Id="ed4321dc-1080-4585-9893-31ee1e0bcc17" />
+  </Folder>
 </Solution>
 
