@@ -13,7 +13,7 @@ jobs:
     name: Build & Test
     env:
       BUILD_CONFIG: 'Release'
-      SOLUTION: 'AquaSys.sln'
+      SOLUTION: 'AquaSys/AquaSys.sln'
 
     runs-on: ubuntu-latest
 
