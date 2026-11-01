@@ -8,7 +8,7 @@ namespace AquaSys.Domain.Entities;
 /// <summary>
 /// Cuadre diario de ventas al finalizar la jornada, totalizando las libras e ingresos
 /// de la modalidad viva, de la modalidad procesada y el gran total en RD$ 
-    public class CierreDiario
+public class CierreDiario : BaseEntity
 {
     [Required, MaxLength(40)]
     public string CodigoCierre { get; set; } = string.Empty;

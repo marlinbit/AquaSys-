@@ -6,7 +6,7 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Cuentas de usuario con los 3 roles de la granja ("Encargado de Crianza", "Encargado de Ventas",
 /// "Propietario / Administrador"), clave con hash seguro (bcrypt/Argon2) y bloqueo tras 5 intentos fallidos .
-public class Usuario
+public class Usuario : BaseEntity
 {
     [Required, MaxLength(120)]
     public string NombreCompleto { get; set; } = string.Empty;

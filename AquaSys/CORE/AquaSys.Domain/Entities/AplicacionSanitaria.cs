@@ -7,9 +7,10 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Registro de tratamientos sanitarios y desparasitantes disueltos directamente en el agua del estanque
 /// ante signos de estrés o anomalías virales o bacterianas en la inspección visual diaria.
-
-public class AplicacionSanitaria
+public class AplicacionSanitaria : BaseEntity
 {
+    // ... tus propiedades actuales
+
     [Required]
     public int EstanqueId { get; set; }
     public virtual Estanque Estanque { get; set; } = null!;

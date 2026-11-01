@@ -8,7 +8,7 @@ namespace AquaSys.Domain.Entities;
 /// Registro de pesajes intermedios de un grupo representativo de tilapias para monitorear la curva de engorde
 /// y verificar si el lote alcanzó el rango comercial óptimo de 0.50 a 1.25 lb sin descontar población 
 
-    public class MuestreoBiometrico
+    public class MuestreoBiometrico : BaseEntity
 {
     [Required]
     public int EstanqueId { get; set; }

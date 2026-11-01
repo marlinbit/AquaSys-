@@ -8,7 +8,7 @@ namespace AquaSys.Domain.Entities;
 /// Consolidado económico y productivo por ciclo y estanque exclusivo para el Propietario:
 /// contrasta ingresos por ventas contra costos (alevines + alimento + insumos sanitarios),
 /// calcula la utilidad neta en RD$ y % y el Factor de Conversión Alimenticia (FCA).
-public class ReporteRentabilidadCiclo
+public class ReporteRentabilidadCiclo : BaseEntity
 {
     [Required]
     public int LoteId { get; set; }

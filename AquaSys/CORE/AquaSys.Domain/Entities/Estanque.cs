@@ -6,7 +6,7 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Representa cada uno de los 5 estanques circulares de geomembrana 
 /// con malla antipájaros, capacidad física de 10,000 tilapias y siembra controlada de 3,000 .
-public class Estanque
+public class Estanque : BaseEntity
 {
     /// <summary>Código identificador único .</summary>
     [Required, MaxLength(20)]

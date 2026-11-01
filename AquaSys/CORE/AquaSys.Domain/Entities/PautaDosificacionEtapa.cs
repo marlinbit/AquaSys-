@@ -9,7 +9,7 @@ namespace AquaSys.Domain.Entities;
 /// (1) Etapa inicial: días 1-21 con vasito (~15 lb/mes); Semana 1: 0.75 lb; Semana 2: 1.5 lb;
 /// (2) Cambio día 22: 5 lb hasta los 2 meses (días 22-59);
 /// (3) Régimen intensivo desde los 2 meses (60+ días): 20 a 25 lb cada 2 horas 
-    public class PautaDosificacionEtapa
+    public class PautaDosificacionEtapa : BaseEntity
 {
     [Required, MaxLength(30)]
     public string CodigoPauta { get; set; } = string.Empty;

@@ -8,7 +8,7 @@ namespace AquaSys.Domain.Entities;
 /// Representa cada ítem en el almacén: alimento balanceado por etapa (Iniciador, Crecimiento, Engorde)
 /// manejado en quintales y libras (1 qq = 100 lb), e insumos sanitarios (desparasitantes),
 /// con alertas preventivas de stock mínimo .
-public class Insumo
+public class Insumo : BaseEntity
 {
     [Required, MaxLength(30)]
     public string Codigo { get; set; } = string.Empty;

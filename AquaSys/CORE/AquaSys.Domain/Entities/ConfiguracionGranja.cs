@@ -6,7 +6,7 @@ using System.Text;
 
 namespace AquaSys.Domain.Entities;
 
-    public class ConfiguracionGranja
+public class ConfiguracionGranja: BaseEntity
 {
     [Required, MaxLength(150)]
     public string NombreComercial { get; set; } = "Pescadería Santana (Finca Santana)";

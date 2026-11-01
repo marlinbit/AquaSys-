@@ -6,7 +6,7 @@ using System.Text;
 
 namespace AquaSys.Domain.Entities;
 /// Representa el ciclo productivo de un lote de alevines de tilapia roja (de 6 a 7 meses)(HU-02, RN-01, RN-02, RN-03).
-public class Lote
+public class Lote : BaseEntity
 {
     [Required, MaxLength(30)]
     public string CodigoLote { get; set; } = string.Empty;

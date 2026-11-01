@@ -7,7 +7,7 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Registro de venta de tilapia por pesaje en libras y modalidad comercial:
 /// Viva (RD$110 a RD$130/lb) o Procesada / Fresca (RD$170/lb), con emisión de comprobante interno 
-    public class Venta
+    public class Venta : BaseEntity
 {
     /// <summary>Folio único del comprobante de venta interno de Pescadería Santana .</summary>
     [Required, MaxLength(40)]

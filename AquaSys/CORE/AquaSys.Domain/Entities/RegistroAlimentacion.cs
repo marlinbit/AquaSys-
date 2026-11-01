@@ -7,7 +7,7 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Bitácora diaria de raciones de alimento suministradas por horario, estanque y etapa,
 /// con descuento automático del almacén en libras y soporte para medida en vasito (HU-03, RN-04, RN-05).
-public class RegistroAlimentacion
+public class RegistroAlimentacion : BaseEntity
 {
     [Required]
     public int LoteId { get; set; }

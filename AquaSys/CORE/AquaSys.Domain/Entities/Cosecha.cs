@@ -7,7 +7,7 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Clasificación de cosecha (al cierre del ciclo de 6 a 7 meses o parcial), separando la biomasa comercial apta
 /// (0.50 a 1.25 lb) del rechazo (< 0.50 lb), cuantificando merma y habilitando libras para la venta .
-    public class Cosecha
+    public class Cosecha : BaseEntity
 {
     [Required]
     public int EstanqueId { get; set; }

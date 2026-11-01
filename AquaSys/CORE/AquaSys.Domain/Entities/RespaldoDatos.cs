@@ -6,7 +6,7 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Historial de copias de respaldo comprimidas e íntegras hacia disco local o memoria USB
 /// y sincronización periódica de registros pendientes sin duplicar transacciones .
-public class RespaldoDatos
+public class RespaldoDatos : BaseEntity
 {
 
     [Required]

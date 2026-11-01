@@ -8,7 +8,7 @@ namespace AquaSys.Domain.Entities;
 /// <summary>
 /// Registro de compras e ingresos a bodega de cargas de alimento balanceado por quintales
 /// (convirtiendo 1 qq = 100 lb) y de insumos sanitarios, imputando el gasto en RD$ .
-public class EntradaAlmacen
+public class EntradaAlmacen : BaseEntity
 {
     [Required]
     public int InsumoId { get; set; }

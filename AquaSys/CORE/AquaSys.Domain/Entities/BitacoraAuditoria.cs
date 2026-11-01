@@ -8,7 +8,7 @@ namespace AquaSys.Domain.Entities;
 /// Bitácora inalterable (solo adición; prohibido borrar registros) de quién, cuándo y qué
 /// registró o modificó en siembras, raciones, almacén, sanidad, cosechas y ventas .
 
-public class BitacoraAuditoria
+public class BitacoraAuditoria : BaseEntity
 {
     [Required]
     public DateTime FechaHoraEvento { get; set; } = DateTime.Now;

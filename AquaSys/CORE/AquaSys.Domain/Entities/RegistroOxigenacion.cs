@@ -6,7 +6,7 @@ using System.Text;
 namespace AquaSys.Domain.Entities;
 /// Registro diario e histórico de la supervisión del cuarto de máquinas, sopladores (blowers),
 /// aireadores y paletas de difusión hacia los 5 estanques ).
-public class RegistroOxigenacion
+public class RegistroOxigenacion : BaseEntity
 {
     [Required]
     public int EstanqueId { get; set; }
