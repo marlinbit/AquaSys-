@@ -12,7 +12,7 @@ public class CrearEntradaAlmacenDto
     public DateTime FechaEntrada { get; set; } = DateTime.Now;
 
     [Required(ErrorMessage = "Seleccione el tipo de entrada.")]
-    public string TipoEntrada { get; set; } = "Alimento por Quintales";
+    public string TipoEntrada { get; set; } = string.Empty;
 
     public string? EtapaAlimento { get; set; }
 
@@ -46,7 +46,7 @@ public class EditarEntradaAlmacenDto
     public DateTime FechaEntrada { get; set; } = DateTime.Now;
 
     [Required(ErrorMessage = "Seleccione el tipo de entrada.")]
-    public string TipoEntrada { get; set; } = "Alimento por Quintales";
+    public string TipoEntrada { get; set; } = string.Empty;
 
     public string? EtapaAlimento { get; set; }
 

@@ -1075,7 +1075,8 @@
                     <!-- Tipo de Entrada -->
                     <div class="form-group-custom">
                         <label class="label-custom">Tipo de Entrada</label>
-                        <select asp-for="TipoEntrada" class="select-custom" id="selectTipoEntrada">
+                        <select asp-for="TipoEntrada" class="select-custom" id="selectTipoEntrada" required>
+                            <option value="" disabled selected>Tipo de Entrada</option>
                             <option value="Alimento por Quintales">Alimento por Quintales</option>
                             <option value="Insumo Sanitario / Desparasitante">Insumo Sanitario / Desparasitante</option>
                         </select>
@@ -1085,6 +1086,7 @@
                     <div class="form-group-custom">
                         <label class="label-custom">Producto</label>
                         <select asp-for="InsumoId" class="select-custom" id="selectInsumo" required>
+                            <option value="" disabled selected>Producto</option>
                             @foreach (var ins in stockList)
                             {
                                 <option value="@ins.Id"
@@ -1558,14 +1560,46 @@
         const previewLibras = document.getElementById("previewLibras");
         const previewGastoTotal = document.getElementById("previewGastoTotal");
 
+        function filtrarProductosPorTipo(tipo) {
+            for (let i = 0; i < selectInsumo.options.length; i++) {
+                const opt = selectInsumo.options[i];
+                if (!opt.value) continue; // Saltear placeholder
+
+                const cat = opt.getAttribute("data-categoria") || "";
+                const nom = opt.text || "";
+                const esSan = cat.includes("Sanitario") || nom.includes("Desparasitante");
+
+                if (!tipo) {
+                    opt.style.display = "block";
+                    opt.disabled = false;
+                } else if (tipo === "Alimento por Quintales") {
+                    opt.style.display = esSan ? "none" : "block";
+                    opt.disabled = esSan;
+                } else if (tipo === "Insumo Sanitario / Desparasitante") {
+                    opt.style.display = esSan ? "block" : "none";
+                    opt.disabled = !esSan;
+                }
+            }
+        }
+
         function recalcularRegistro() {
             const cant = parseFloat(inputQuintales.value) || 0;
             const costo = parseFloat(inputCosto.value) || 0;
-            const opt = selectInsumo.options[selectInsumo.selectedIndex];
+            const opt = selectInsumo.selectedIndex >= 0 ? selectInsumo.options[selectInsumo.selectedIndex] : null;
             const cat = opt ? (opt.getAttribute("data-categoria") || "") : "";
             const nom = opt ? (opt.text || "") : "";
 
-            const esSanitario = selectTipo.value === "Insumo Sanitario / Desparasitante" ||
+            const tipo = selectTipo.value;
+
+            if (!tipo) {
+                labelCantidad.textContent = "Cantidad";
+                labelCosto.textContent = "Costo (RD$)";
+                previewLibras.textContent = "—";
+                previewGastoTotal.textContent = "RD$ 0.00";
+                return;
+            }
+
+            const esSanitario = tipo === "Insumo Sanitario / Desparasitante" ||
                                 cat.includes("Sanitario") ||
                                 nom.includes("Desparasitante");
 
@@ -1585,10 +1619,63 @@
             previewGastoTotal.textContent = `RD$ ${gasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
 
+        // Cambio de Tipo de Entrada manual
+        selectTipo.addEventListener("change", function () {
+            const tipo = this.value;
+            filtrarProductosPorTipo(tipo);
+
+            if (tipo === "Insumo Sanitario / Desparasitante") {
+                // Auto-seleccionar producto sanitario
+                for (let i = 0; i < selectInsumo.options.length; i++) {
+                    const opt = selectInsumo.options[i];
+                    const cat = opt.getAttribute("data-categoria") || "";
+                    const nom = opt.text || "";
+                    if (cat.includes("Sanitario") || nom.includes("Desparasitante")) {
+                        selectInsumo.selectedIndex = i;
+                        hiddenEtapa.value = "";
+                        const costo = opt.getAttribute("data-costo");
+                        if (costo && parseFloat(costo) > 0) {
+                            inputCosto.value = parseFloat(costo).toFixed(2);
+                        }
+                        break;
+                    }
+                }
+            } else if (tipo === "Alimento por Quintales") {
+                // Si actualmente estaba en sanitario o vacío, seleccionar primer alimento o dejar en placeholder
+                const optActual = selectInsumo.selectedIndex >= 0 ? selectInsumo.options[selectInsumo.selectedIndex] : null;
+                const cat = optActual ? (optActual.getAttribute("data-categoria") || "") : "";
+                if (cat.includes("Sanitario") || !selectInsumo.value) {
+                    for (let i = 0; i < selectInsumo.options.length; i++) {
+                        const opt = selectInsumo.options[i];
+                        if (!opt.value) continue;
+                        const catOpt = opt.getAttribute("data-categoria") || "";
+                        if (!catOpt.includes("Sanitario")) {
+                            selectInsumo.selectedIndex = i;
+                            hiddenEtapa.value = opt.getAttribute("data-etapa") || "Engorde";
+                            const costo = opt.getAttribute("data-costo");
+                            if (costo && parseFloat(costo) > 0) {
+                                inputCosto.value = parseFloat(costo).toFixed(2);
+                            }
+                            break;
+                        }
+                    }
+                }
+            } else {
+                selectInsumo.selectedIndex = 0;
+                hiddenEtapa.value = "";
+            }
+
+            recalcularRegistro();
+        });
+
         // Cambio de Producto en el formulario de Registro
         selectInsumo.addEventListener("change", function () {
             const opt = this.options[this.selectedIndex];
-            if (!opt) return;
+            if (!opt || !opt.value) {
+                hiddenEtapa.value = "";
+                recalcularRegistro();
+                return;
+            }
 
             const categoria = opt.getAttribute("data-categoria") || "";
             const etapa = opt.getAttribute("data-etapa") || "";
@@ -1608,6 +1695,8 @@
                 hiddenEtapa.value = etapa || "Engorde";
             }
 
+            filtrarProductosPorTipo(selectTipo.value);
+
             if (costo && parseFloat(costo) > 0) {
                 inputCosto.value = parseFloat(costo).toFixed(2);
             }
@@ -1615,55 +1704,13 @@
             recalcularRegistro();
         });
 
-        // Cambio de Tipo de Entrada manual
-        selectTipo.addEventListener("change", function () {
-            const esAlimento = this.value === "Alimento por Quintales";
-
-            if (!esAlimento) {
-                // Seleccionar producto sanitario en el combo
-                for (let i = 0; i < selectInsumo.options.length; i++) {
-                    const opt = selectInsumo.options[i];
-                    const cat = opt.getAttribute("data-categoria") || "";
-                    const nom = opt.text || "";
-                    if (cat.includes("Sanitario") || nom.includes("Desparasitante") || nom.includes("Sanitario")) {
-                        selectInsumo.selectedIndex = i;
-                        hiddenEtapa.value = "";
-                        break;
-                    }
-                }
-            } else {
-                // Seleccionar primer alimento si actualmente estaba en sanitario
-                const optActual = selectInsumo.options[selectInsumo.selectedIndex];
-                const cat = optActual ? (optActual.getAttribute("data-categoria") || "") : "";
-                if (cat.includes("Sanitario")) {
-                    for (let i = 0; i < selectInsumo.options.length; i++) {
-                        const opt = selectInsumo.options[i];
-                        const catOpt = opt.getAttribute("data-categoria") || "";
-                        if (!catOpt.includes("Sanitario")) {
-                            selectInsumo.selectedIndex = i;
-                            hiddenEtapa.value = opt.getAttribute("data-etapa") || "Engorde";
-                            break;
-                        }
-                    }
-                }
-            }
-            recalcularRegistro();
-        });
-
         inputQuintales.addEventListener("input", recalcularRegistro);
         inputCosto.addEventListener("input", recalcularRegistro);
 
-        // Inicializar estado del select de insumo al cargar
-        if (selectInsumo.options.length > 0) {
-            const optInit = selectInsumo.options[selectInsumo.selectedIndex];
-            if (optInit) {
-                const catInit = optInit.getAttribute("data-categoria") || "";
-                const etapaInit = optInit.getAttribute("data-etapa") || "";
-                const esSan = catInit.includes("Sanitario") || optInit.text.includes("Desparasitante");
-                hiddenEtapa.value = esSan ? "" : (etapaInit || "Engorde");
-                selectTipo.value = esSan ? "Insumo Sanitario / Desparasitante" : "Alimento por Quintales";
-            }
-        }
+        // Al cargar la página NO preseleccionar nada en tipo de entrada
+        selectTipo.value = "";
+        selectInsumo.value = "";
+        hiddenEtapa.value = "";
         recalcularRegistro();
 
         // =========================================================

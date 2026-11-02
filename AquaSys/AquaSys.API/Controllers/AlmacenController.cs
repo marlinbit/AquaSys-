@@ -26,7 +26,7 @@ public class AlmacenController : Controller
         var modelo = new CrearEntradaAlmacenDto
         {
             FechaEntrada = DateTime.Now,
-            TipoEntrada = "Alimento por Quintales",
+            TipoEntrada = string.Empty,
             CostoUnitario = 3600.00m,
             UsuarioPropietarioId = 1 // Propietario / Administrador activo
         };
