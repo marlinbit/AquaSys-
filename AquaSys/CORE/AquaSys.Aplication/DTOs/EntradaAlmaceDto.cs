@@ -34,9 +34,44 @@ public class CrearEntradaAlmacenDto
     public int UsuarioPropietarioId { get; set; }
 }
 
+public class EditarEntradaAlmacenDto
+{
+    [Required]
+    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Debe seleccionar un insumo o alimento.")]
+    public int InsumoId { get; set; }
+
+    [Required(ErrorMessage = "La fecha de entrada es obligatoria.")]
+    public DateTime FechaEntrada { get; set; } = DateTime.Now;
+
+    [Required(ErrorMessage = "Seleccione el tipo de entrada.")]
+    public string TipoEntrada { get; set; } = "Alimento por Quintales";
+
+    public string? EtapaAlimento { get; set; }
+
+    [Required(ErrorMessage = "Ingrese la cantidad.")]
+    [Range(0.01, 100000, ErrorMessage = "La cantidad debe ser mayor a 0.")]
+    public decimal CantidadQuintales { get; set; }
+
+    [Required(ErrorMessage = "Ingrese el costo unitario.")]
+    [Range(0.01, 1000000, ErrorMessage = "El costo unitario debe ser mayor a 0.")]
+    public decimal CostoUnitario { get; set; }
+
+    [MaxLength(150)]
+    public string? Proveedor { get; set; }
+
+    [MaxLength(50)]
+    public string? NumeroFacturaReferencia { get; set; }
+
+    [Required]
+    public int UsuarioPropietarioId { get; set; } = 1;
+}
+
 public class EntradaAlmacenListadoDto
 {
     public int Id { get; set; }
+    public int InsumoId { get; set; }
     public DateTime FechaEntrada { get; set; }
     public string CodigoInsumo { get; set; } = string.Empty;
     public string NombreProducto { get; set; } = string.Empty;

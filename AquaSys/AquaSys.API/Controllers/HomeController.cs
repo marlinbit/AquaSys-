@@ -8,7 +8,7 @@ namespace AquaSys.API.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Index", "Almacen");
         }
 
         public IActionResult Privacy()

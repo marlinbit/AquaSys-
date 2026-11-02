@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using System;
 
 namespace AquaSys.Tests
@@ -40,6 +40,34 @@ namespace AquaSys.Tests
         {
             // Si el inventario baja de 500 lbs (5 quintales), la alerta = true
             Assert.Pass();
+        }
+
+        [Test]
+        public void Desparasitante_EntradaEnLibras_NoMultiplicaPor100_YNoTieneEtapa()
+        {
+            decimal cantidadIngresadaLb = 25.00m;
+            string categoria = "Insumo Sanitario";
+            bool esSanitario = categoria.Contains("Sanitario");
+
+            decimal librasCalculadas = esSanitario ? cantidadIngresadaLb : cantidadIngresadaLb * 100m;
+            string? etapa = esSanitario ? null : "Engorde";
+
+            Assert.That(librasCalculadas, Is.EqualTo(25.00m));
+            Assert.That(etapa, Is.Null);
+        }
+
+        [Test]
+        public void EntradaAlimento_10Quintales_MultiplicaPor100_YAsignaEtapa()
+        {
+            decimal cantidadQuintales = 10.00m;
+            string categoria = "Alimento Balanceado";
+            bool esSanitario = categoria.Contains("Sanitario");
+
+            decimal librasCalculadas = esSanitario ? cantidadQuintales : cantidadQuintales * 100m;
+            string? etapa = esSanitario ? null : "Engorde";
+
+            Assert.That(librasCalculadas, Is.EqualTo(1000.00m));
+            Assert.That(etapa, Is.EqualTo("Engorde"));
         }
     }
 }

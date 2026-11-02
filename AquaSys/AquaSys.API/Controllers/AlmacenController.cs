@@ -54,4 +54,47 @@ public class AlmacenController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    // Edita una entrada existente recalculando stocks y registrando auditoría
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditarEntrada(EditarEntradaAlmacenDto dto)
+    {
+        if (dto.Id <= 0 || dto.CantidadQuintales <= 0 || dto.CostoUnitario <= 0)
+        {
+            TempData["Error"] = "Los datos ingresados para la edición no son válidos.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        dto.UsuarioPropietarioId = 1; // Usuario activo
+        var resultado = await _almacenService.ModificarEntradaAlmacenAsync(dto);
+
+        if (resultado.Exito)
+            TempData["Exito"] = resultado.Mensaje;
+        else
+            TempData["Error"] = resultado.Mensaje;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Anula/Elimina una entrada de compra y revierte el stock del insumo
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EliminarEntrada(int id)
+    {
+        if (id <= 0)
+        {
+            TempData["Error"] = "Identificador de entrada no válido.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var resultado = await _almacenService.EliminarEntradaAlmacenAsync(id, 1);
+
+        if (resultado.Exito)
+            TempData["Exito"] = resultado.Mensaje;
+        else
+            TempData["Error"] = resultado.Mensaje;
+
+        return RedirectToAction(nameof(Index));
+    }
 }
