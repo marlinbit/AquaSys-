@@ -1,10 +1,14 @@
 <Solution>
-  <Folder Name="/API/" />
+  <Folder Name="/API/">
+    <Project Path="AquaSys.API/AquaSys.API.csproj" Id="5b3c4c60-5eca-4c39-92b2-917e3d7d7342" />
+  </Folder>
   <Folder Name="/CORE/">
     <Project Path="CORE/AquaSys.Aplication/AquaSys.Aplication.csproj" />
     <Project Path="CORE/AquaSys.Domain/AquaSys.Domain.csproj" />
   </Folder>
-  <Folder Name="/INFRASTRUCTURE/" />
+  <Folder Name="/INFRASTRUCTURE/">
+    <Project Path="AquaSys.Infrastructure/AquaSys.Infrastructure.csproj" Id="5215a66e-f644-481c-ae2b-4b7c319177ed" />
+  </Folder>
   <Folder Name="/TEST/">
     <Project Path="TEST/AquaSys.Tests/AquaSys.Tests.csproj" Id="ed4321dc-1080-4585-9893-31ee1e0bcc17" />
   </Folder>

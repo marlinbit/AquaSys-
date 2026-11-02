@@ -1,0 +1,343 @@
+﻿@model AquaSys.Aplication.DTOs.CrearEntradaAlmacenDto
+@{
+    ViewData["Title"] = "Almacén y Registro de Compras (HU-09)";
+    var stockList = ViewBag.EstadoStock as List<AquaSys.Aplication.DTOs.InsumoResumenStockDto> ?? new();
+    var historialList = ViewBag.HistorialEntradas as List<AquaSys.Aplication.DTOs.EntradaAlmacenListadoDto> ?? new();
+}
+
+
+<style>
+    body {
+        background-color: #ffffff;
+        color: #1e293b;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .page-header {
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .clean-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .clean-card-header {
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 0.85rem 1.25rem;
+        font-weight: 600;
+        color: #0f172a;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+    .badge-ok {
+        background-color: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+    .badge-critico {
+        background-color: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+    .calc-preview {
+        background-color: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        padding: 0.85rem;
+    }
+    .table-clean th {
+        background-color: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    .table-clean td {
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Encabezado -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-1 fw-bold">Gestión de Almacén: Compras de Alimento por Quintales e Insumos</h4>
+            <p class="text-muted mb-0 small">Pescadería Santana (Finca Santana) — Conversión automática: 1 Quintal (qq) = 100 Libras (lb)</p>
+        </div>
+        <span class="badge bg-light text-dark border px-3 py-2">Rol requerido: Propietario / Administrador</span>
+    </div>
+
+    <!-- Alertas de Operación -->
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-4">@TempData["Exito"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm mb-4">@TempData["Error"]</div>
+    }
+
+    <!-- Resumen de Existencias Actuales -->
+    <div class="row g-3 mb-4">
+        @foreach (var item in stockList)
+        {
+            <div class="col-md-3">
+                <div class="clean-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="text-muted small d-block">@item.Codigo — @item.Categoria</span>
+                            <h6 class="fw-bold mb-0">@item.NombreProducto</h6>
+                        </div>
+                        @if (item.AlertaStockCriticoActiva)
+                        {
+                            <span class="badge-critico">Stock Crítico</span>
+                        }
+                        else
+                        {
+                            <span class="badge-ok">Óptimo</span>
+                        }
+                    </div>
+                    <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-baseline">
+                        <div>
+                            <span class="text-muted small d-block">Existencia en Libras</span>
+                            <span class="fs-5 fw-bold text-dark">@item.StockActualLibras.ToString("N2") lb</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small d-block">En Quintales</span>
+                            <span class="fs-6 fw-semibold text-secondary">@item.StockActualQuintales.ToString("N2") qq</span>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-muted" style="font-size: 0.78rem;">
+                        Costo ref: RD$@item.CostoReferenciaQuintal.ToString("N2")/qq (RD$@item.CostoPromedioPorLibra.ToString("N2")/lb)
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <!-- Formulario de Registro de Compra (HU-09) -->
+        <div class="col-lg-4">
+            <div class="clean-card">
+                <div class="clean-card-header">
+                    Registrar Nueva Entrada a Bodega
+                </div>
+                <div class="p-4">
+                    <form asp-action="RegistrarEntrada" method="post" id="formCompraAlmacen">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="UsuarioPropietarioId" />
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Tipo de Entrada *</label>
+                            <select asp-for="TipoEntrada" class="form-select" id="selectTipoEntrada">
+                                <option value="Alimento por Quintales">Alimento Balanceado por Quintales (1 qq = 100 lb)</option>
+                                <option value="Insumo Sanitario / Desparasitante">Insumo Sanitario / Desparasitante</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Producto en Almacén *</label>
+                            <select asp-for="InsumoId" class="form-select" id="selectInsumo" required>
+                                <option value="">-- Seleccione el alimento o insumo --</option>
+                                @foreach (var ins in stockList)
+                                {
+                                    <option value="@ins.Id"
+                                            data-categoria="@ins.Categoria"
+                                            data-etapa="@ins.EtapaAlimento"
+                                            data-costo="@ins.CostoReferenciaQuintal">
+                                        @ins.NombreProducto (@(string.IsNullOrEmpty(ins.EtapaAlimento) ? ins.Categoria : $"Etapa: {ins.EtapaAlimento}"))
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6" id="contenedorEtapa">
+                                <label class="form-label small fw-semibold">Etapa del Alimento</label>
+                                <select asp-for="EtapaAlimento" class="form-select" id="inputEtapa">
+                                    <option value="Iniciador">Iniciador</option>
+                                    <option value="Crecimiento">Crecimiento</option>
+                                    <option value="Engorde">Engorde</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Fecha de Compra *</label>
+                                <input asp-for="FechaEntrada" type="datetime-local" class="form-control"
+                                       value="@Model.FechaEntrada.ToString("yyyy-MM-ddTHH:mm")" required />
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" id="labelCantidad">Cantidad (Quintales) *</label>
+                                <input asp-for="CantidadQuintales" type="number" step="0.01" min="0.01"
+                                       class="form-control" id="inputQuintales" placeholder="Ej. 10.00" required />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" id="labelCosto">Costo por Quintal (RD$) *</label>
+                                <input asp-for="CostoUnitario" type="number" step="0.01" min="0.01"
+                                       class="form-control" id="inputCostoUnitario" required />
+                            </div>
+                        </div>
+
+                        <!-- Cuadro de Conversión y Costo en Tiempo Real -->
+                        <div class="calc-preview mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="small text-muted">Libras a sumar al stock:</span>
+                                <span class="fw-bold text-dark" id="previewLibras">0.00 lb</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="small text-muted">Gasto total a imputar:</span>
+                                <span class="fw-bold text-primary fs-6" id="previewGastoTotal">RD$ 0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-7">
+                                <label class="form-label small fw-semibold">Proveedor / Casa Comercial</label>
+                                <input asp-for="Proveedor" class="form-control" placeholder="Ej. Agropecuaria Santana" />
+                            </div>
+                            <div class="col-5">
+                                <label class="form-label small fw-semibold">N° Factura / Ref.</label>
+                                <input asp-for="NumeroFacturaReferencia" class="form-control" placeholder="FAC-0001" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 fw-semibold py-2">
+                            Registrar Compra y Actualizar Almacén
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de Compras e Ingresos a Bodega -->
+        <div class="col-lg-8">
+            <div class="clean-card">
+                <div class="clean-card-header d-flex justify-content-between align-items-center">
+                    <span>Historial de Entradas y Gastos Imputados</span>
+                    <span class="text-muted small fw-normal">Total registros: @historialList.Count</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Fecha</th>
+                                <th>Producto / Etapa</th>
+                                <th class="text-end">Compra (qq)</th>
+                                <th class="text-end">Suma Stock (lb)</th>
+                                <th class="text-end">Costo Unit.</th>
+                                <th class="text-end">Gasto Total (RD$)</th>
+                                <th>Factura / Proveedor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!historialList.Any())
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        No hay compras registradas todavía en el almacén.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var mov in historialList)
+                                {
+                                    <tr>
+                                        <td class="ps-3 text-nowrap">@mov.FechaEntrada.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>
+                                            <div class="fw-semibold">@mov.NombreProducto</div>
+                                            <span class="text-muted small">@(mov.EtapaAlimento ?? mov.TipoEntrada)</span>
+                                        </td>
+                                        <td class="text-end fw-semibold">@mov.CantidadQuintales.ToString("N2") qq</td>
+                                        <td class="text-end text-success fw-bold">+@mov.CantidadLibrasSumadas.ToString("N2") lb</td>
+                                        <td class="text-end">RD$@mov.CostoUnitario.ToString("N2")</td>
+                                        <td class="text-end fw-bold">RD$@mov.CostoTotalGasto.ToString("N2")</td>
+                                        <td>
+                                            <div class="small">@(string.IsNullOrEmpty(mov.Proveedor) ? "—" : mov.Proveedor)</div>
+                                            <span class="text-muted" style="font-size:0.75rem;">@mov.NumeroFacturaReferencia</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const selectTipo = document.getElementById("selectTipoEntrada");
+        const selectInsumo = document.getElementById("selectInsumo");
+        const inputEtapa = document.getElementById("inputEtapa");
+        const contenedorEtapa = document.getElementById("contenedorEtapa");
+        const inputQuintales = document.getElementById("inputQuintales");
+        const inputCosto = document.getElementById("inputCostoUnitario");
+        const labelCantidad = document.getElementById("labelCantidad");
+        const labelCosto = document.getElementById("labelCosto");
+        const previewLibras = document.getElementById("previewLibras");
+        const previewGastoTotal = document.getElementById("previewGastoTotal");
+
+        function recalcularConversion() {
+            const cantidad = parseFloat(inputQuintales.value) || 0;
+            const costoUnit = parseFloat(inputCosto.value) || 0;
+            const esAlimento = selectTipo.value === "Alimento por Quintales";
+
+            const libras = esAlimento ? (cantidad * 100) : cantidad;
+            const gastoTotal = cantidad * costoUnit;
+
+            previewLibras.textContent = libras.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " lb";
+            previewGastoTotal.textContent = "RD$ " + gastoTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        selectTipo.addEventListener("change", function () {
+            const esAlimento = this.value === "Alimento por Quintales";
+            contenedorEtapa.style.display = esAlimento ? "block" : "none";
+            labelCantidad.textContent = esAlimento ? "Cantidad (Quintales) *" : "Cantidad (Libras) *";
+            labelCosto.textContent = esAlimento ? "Costo por Quintal (RD$) *" : "Costo por Libra (RD$) *";
+            recalcularConversion();
+        });
+
+        selectInsumo.addEventListener("change", function () {
+            const option = this.options[this.selectedIndex];
+            if (!option || !option.value) return;
+
+            const etapa = option.getAttribute("data-etapa");
+            const costoRef = option.getAttribute("data-costo");
+            const categoria = option.getAttribute("data-categoria");
+
+            if (etapa) inputEtapa.value = etapa;
+            if (costoRef && parseFloat(costoRef) > 0) inputCosto.value = parseFloat(costoRef).toFixed(2);
+
+            if (categoria && categoria.includes("Sanitario")) {
+                selectTipo.value = "Insumo Sanitario / Desparasitante";
+            } else {
+                selectTipo.value = "Alimento por Quintales";
+            }
+            selectTipo.dispatchEvent(new Event("change"));
+        });
+
+        inputQuintales.addEventListener("input", recalcularConversion);
+        inputCosto.addEventListener("input", recalcularConversion);
+
+        recalcularConversion();
+    });
+</script>
