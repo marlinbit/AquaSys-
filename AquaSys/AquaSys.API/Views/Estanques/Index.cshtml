@@ -84,6 +84,11 @@
                 margin-top: 8px;
                 font-size: 12px;
             }
+
+            .est-alerta {
+                border: 2px solid #DC2626;
+                background: #FEF2F2;
+            }
     </style>
 </head>
 <body>
@@ -114,7 +119,7 @@
             {
                 var clase = e.Estado == "Disponible" ? "st-disponible" : e.Estado == "En cría" ? "st-cria" : "st-mant";
                 <div class="col-md-6 col-xl-4">
-                    <div class="est-card">
+                    <div class="est-card @(e.AlertaOxigenacionActiva ? "est-alerta" : "")">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div>
                                 <div class="est-codigo">@e.Codigo</div>

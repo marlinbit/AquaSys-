@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AquaSysDbContext>(options =>
 builder.Services.AddScoped<IAlmacenAppService, AlmacenService>();
 builder.Services.AddScoped<IAlmacenService, AlmacenService>();
 builder.Services.AddScoped<IEstanqueAppService, EstanqueService>();
+builder.Services.AddScoped<IOxigenacionAppService, OxigenacionService>();
 
 var app = builder.Build();
 
