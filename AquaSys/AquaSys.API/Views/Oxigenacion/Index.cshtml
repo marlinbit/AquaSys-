@@ -1,0 +1,225 @@
+﻿@model List<AquaSys.Aplication.DTOs.ChequeoOxigenacionListadoDto>
+@{
+    Layout = null;
+    var estanques = ViewBag.Estanques as List<AquaSys.Aplication.DTOs.EstanqueOxigenacionDto> ?? new();
+    var filtro = ViewBag.Filtro as AquaSys.Aplication.DTOs.FiltroHistorialOxigenacionDto ?? new();
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AquaSys - Oxigenación y Blowers</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <style>
+            body { background-color: #F8FAFC; color: #1E293B; font-size: 13px; }
+            .page-title { font-size: 20px; font-weight: 700; }
+            .panel-box { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px; }
+            .est-mini { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; height: 100%; }
+            .est-mini.alerta { border: 2px solid #DC2626; background: #FEF2F2; }
+            .dato { color: #64748B; }
+            .tag-ok { background: #DCFCE7; color: #166534; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+            .tag-alerta { background: #FEE2E2; color: #991B1B; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+            tr.fila-alerta td { background: #FEF2F2; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="page-title mb-0">Oxigenación y Blowers - Finca Santana</h1>
+            <div>
+                <a href="/Estanques" class="btn btn-outline-secondary btn-sm">Estanques</a>
+                <a href="/Almacen" class="btn btn-outline-secondary btn-sm">Almacén</a>
+            </div>
+        </div>
+
+        @if (TempData["Exito"] != null)
+        {
+            <div class="alert alert-success py-2 px-3 small border-0" style="background-color: #F0FDF4; color: #166534; border-left: 4px solid #16A34A !important;">@TempData["Exito"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger py-2 px-3 small border-0" style="background-color: #FEF2F2; color: #991B1B; border-left: 4px solid #DC2626 !important;">@TempData["Error"]</div>
+        }
+
+        <!-- Estado de los 5 estanques -->
+        <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+            @foreach (var e in estanques)
+            {
+                var chequeadoHoy = e.UltimoChequeo.HasValue && e.UltimoChequeo.Value.Date == DateTime.Today;
+                <div class="col">
+                    <div class="est-mini @(e.AlertaActiva ? "alerta" : "")">
+                        <div class="d-flex justify-content-between">
+                            <strong>@e.Codigo</strong>
+                            @if (e.AlertaActiva)
+                            {
+                                <span class="tag-alerta">Alerta</span>
+                            }
+                            else
+                            {
+
+                                <span class="tag-ok">Normal</span>
+                            }
+                        </div>
+                        <div class="dato">@e.Estado</div>
+                        <div class="mt-2 dato">
+                            @if (e.UltimoChequeo.HasValue)
+                            {
+                                <span>Último chequeo: @e.UltimoChequeo.Value.ToString("dd/MM/yyyy hh:mm tt")</span>
+                            }
+                            else
+                            {
+                                <span>Sin chequeos registrados</span>
+                            }
+                        </div>
+                        @if (!chequeadoHoy)
+                        {
+                            <div class="mt-1" style="color:#92400E;">Sin chequeo hoy</div>
+                        }
+                        @if (e.AlertaActiva && !string.IsNullOrWhiteSpace(e.UltimaObservacion))
+                        {
+                            <div class="mt-1" style="color:#991B1B;">@e.UltimaObservacion</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="row g-3">
+            <!-- Registrar chequeo -->
+            <div class="col-lg-4">
+                <div class="panel-box">
+                    <h2 class="h6 fw-bold mb-3">Registrar chequeo</h2>
+                    <form asp-action="Registrar" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Estanque</label>
+                            <select name="EstanqueId" class="form-select form-select-sm" required>
+                                <option value="">Seleccione...</option>
+                                @foreach (var e in estanques)
+                                {
+                                    <option value="@e.Id">@e.Codigo - @e.Nombre</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Equipo supervisado</label>
+                            <select name="EquipoSupervisado" class="form-select form-select-sm" required>
+                                <option value="Soplador (Blower)">Soplador (Blower)</option>
+                                <option value="Aireador / Paleta de difusión">Aireador / Paleta de difusión</option>
+                                <option value="Flujo general">Flujo general</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Estado</label>
+                            <div class="d-flex gap-2">
+                                <input type="radio" class="btn-check" name="EstadoOperativo" id="estOptimo" value="Óptimo / Flujo continuo" checked />
+                                <label class="btn btn-outline-success btn-sm flex-fill" for="estOptimo">Óptimo / Flujo continuo</label>
+
+                                <input type="radio" class="btn-check" name="EstadoOperativo" id="estAlerta" value="Alerta / Anomalía" />
+                                <label class="btn btn-outline-danger btn-sm flex-fill" for="estAlerta">Alerta / Anomalía</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3" id="bloqueObs" style="display:none;">
+                            <label class="form-label">Observación de la anomalía</label>
+                            <textarea name="Observacion" id="txtObs" class="form-control form-control-sm" rows="3" maxlength="500"
+                                      placeholder="Ej.: baja presión en el blower 2"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark btn-sm w-100">Guardar chequeo</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Historial -->
+            <div class="col-lg-8">
+                <div class="panel-box">
+                    <h2 class="h6 fw-bold mb-3">Historial de oxigenación e incidencias</h2>
+
+                    <form method="get" asp-action="Index" class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <select name="EstanqueId" class="form-select form-select-sm">
+                                <option value="">Todos los estanques</option>
+                                @foreach (var e in estanques)
+                                {
+                                    <option value="@e.Id" selected="@(filtro.EstanqueId == e.Id)">@e.Codigo - @e.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="date" name="Desde" class="form-control form-control-sm" value="@filtro.Desde?.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-3">
+                            <input type="date" name="Hasta" class="form-control form-control-sm" value="@filtro.Hasta?.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-2 d-flex gap-1">
+                            <button type="submit" class="btn btn-outline-dark btn-sm flex-fill">Filtrar</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha y hora</th>
+                                    <th>Estanque</th>
+                                    <th>Equipo</th>
+                                    <th>Estado</th>
+                                    <th>Observación</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.Any())
+                                {
+                                    <tr><td colspan="6" class="text-center dato py-3">No hay chequeos para el filtro seleccionado.</td></tr>
+                                }
+                                @foreach (var c in Model)
+                                {
+                                    <tr class="@(c.DestacarAlertaRoja ? "fila-alerta" : "")">
+                                        <td>@c.FechaHoraChequeo.ToString("dd/MM/yyyy hh:mm tt")</td>
+                                        <td>@c.CodigoEstanque</td>
+                                        <td>@c.EquipoSupervisado</td>
+                                        <td>
+                                            @if (c.DestacarAlertaRoja)
+                                            {
+                                                <span class="tag-alerta">@c.EstadoOperativo</span>
+                                            }
+                                            else
+                                            {
+
+                                                <span class="tag-ok">@c.EstadoOperativo</span>
+                                            }
+                                        </td>
+                                        <td>@(c.Observacion ?? "-")</td>
+                                        <td>@c.NombreResponsable</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+            const radios = document.querySelectorAll("input[name='EstadoOperativo']");
+            const bloque = document.getElementById("bloqueObs");
+            const txt = document.getElementById("txtObs");
+
+            function actualizar() {
+                const esAlerta = document.getElementById("estAlerta").checked;
+                bloque.style.display = esAlerta ? "block" : "none";
+                txt.required = esAlerta;
+                if (!esAlerta) txt.value = "";
+            }
+            radios.forEach(r => r.addEventListener("change", actualizar));
+            actualizar();
+    </script>
+</body>
+</html>
