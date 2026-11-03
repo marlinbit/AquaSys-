@@ -1,0 +1,194 @@
+﻿:root {
+    --bg-app: #F8FAFC;
+    --bg-white: #FFFFFF;
+    --border-subtle: #E2E8F0;
+    --border-input: #CBD5E1;
+    --text-heading: #1E293B;
+    --text-body: #334155;
+    --text-muted: #64748B;
+    --navy-active: #1E293B;
+    --navy-hover: #0F172A;
+    --color-success: #16A34A;
+    --color-danger: #DC2626;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-app);
+    color: var(--text-heading);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: 100vh;
+}
+
+/* Layout Principal con Sidebar */
+.saas-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Sidebar Izquierda Fija (220px) */
+.saas-sidebar {
+    width: 220px;
+    background-color: var(--bg-white);
+    border-right: 1px solid var(--border-subtle);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.brand-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 28px 8px;
+}
+
+.brand-logo-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-heading);
+    letter-spacing: -0.02em;
+}
+
+.sidebar-nav {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-item-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+    .nav-item-link svg {
+        width: 17px;
+        height: 17px;
+        stroke-width: 1.8;
+        stroke: currentColor;
+        fill: none;
+    }
+
+    .nav-item-link:hover {
+        background-color: #F1F5F9;
+        color: var(--text-heading);
+    }
+
+    .nav-item-link.active {
+        background-color: var(--navy-active);
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+
+        .nav-item-link.active svg {
+            stroke: #FFFFFF;
+        }
+
+/* Contenido Principal Fluido */
+.saas-main {
+    flex: 1;
+    padding: 24px 32px;
+    background-color: var(--bg-app);
+    min-width: 0;
+}
+
+.top-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.page-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .icon-btn:hover {
+        color: var(--text-heading);
+    }
+
+.avatar-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #E2E8F0;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* Responsive Mobile */
+@media (max-width: 992px) {
+    .saas-layout {
+        flex-direction: column;
+    }
+
+    .saas-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 12px 16px;
+    }
+
+    .brand-header {
+        padding-bottom: 12px;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .saas-main {
+        padding: 16px;
+    }
+}
