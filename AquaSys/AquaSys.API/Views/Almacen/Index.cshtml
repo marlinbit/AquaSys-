@@ -1,6 +1,5 @@
 @model AquaSys.Aplication.DTOs.CrearEntradaAlmacenDto
 @{
-    Layout = null;
     ViewData["Title"] = "Gestión de Almacén - Finca Santana";
     var stockList = ViewBag.EstadoStock as List<AquaSys.Aplication.DTOs.InsumoResumenStockDto> ?? new();
     var historialList = ViewBag.HistorialEntradas as List<AquaSys.Aplication.DTOs.EntradaAlmacenListadoDto> ?? new();
@@ -34,182 +33,9 @@
         proveedoresUnicos.Add("BioAcuícola del Caribe");
     }
 }
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AquaSys - Gestión de Almacén</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+
+@section Styles {
     <style>
-        :root {
-            --bg-app: #F8FAFC;
-            --bg-white: #FFFFFF;
-            --border-subtle: #E2E8F0;
-            --border-input: #CBD5E1;
-            --text-heading: #1E293B;
-            --text-body: #334155;
-            --text-muted: #64748B;
-            --navy-active: #1E293B;
-            --navy-hover: #0F172A;
-            --color-success: #16A34A;
-            --color-danger: #DC2626;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-app);
-            color: var(--text-heading);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            font-size: 13px;
-            line-height: 1.45;
-            min-height: 100vh;
-        }
-
-        /* Layout Principal con Sidebar */
-        .saas-layout {
-            display: flex;
-            min-height: 100vh;
-            width: 100%;
-        }
-
-        /* Sidebar Izquierda Fija (220px) */
-        .saas-sidebar {
-            width: 220px;
-            background-color: var(--bg-white);
-            border-right: 1px solid var(--border-subtle);
-            padding: 24px 16px;
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-        }
-
-        .brand-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 0 8px 28px 8px;
-        }
-
-        .brand-logo-icon {
-            width: 24px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .brand-name {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--text-heading);
-            letter-spacing: -0.02em;
-        }
-
-        .sidebar-nav {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .nav-item-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 9px 14px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 13.5px;
-            font-weight: 500;
-            border-radius: 6px;
-            transition: all 0.15s ease;
-        }
-
-        .nav-item-link svg {
-            width: 17px;
-            height: 17px;
-            stroke-width: 1.8;
-            stroke: currentColor;
-            fill: none;
-        }
-
-        .nav-item-link:hover {
-            background-color: #F1F5F9;
-            color: var(--text-heading);
-        }
-
-        .nav-item-link.active {
-            background-color: var(--navy-active);
-            color: #FFFFFF;
-            font-weight: 600;
-        }
-
-        .nav-item-link.active svg {
-            stroke: #FFFFFF;
-        }
-
-        /* Contenido Principal Fluido */
-        .saas-main {
-            flex: 1;
-            padding: 24px 32px;
-            background-color: var(--bg-app);
-            min-width: 0;
-        }
-
-        .top-action-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        .page-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-heading);
-            margin: 0;
-            letter-spacing: -0.01em;
-        }
-
-        .user-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .icon-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .icon-btn:hover {
-            color: var(--text-heading);
-        }
-
-        .avatar-circle {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background-color: #E2E8F0;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-
         /* Barra Superior de Stock (Compacta en 4 Columnas) */
         .stock-summary-bar {
             background-color: var(--bg-white);
@@ -226,14 +52,14 @@
             border-right: 1px solid var(--border-subtle);
         }
 
-        .stock-col:first-child {
-            padding-left: 0;
-        }
+            .stock-col:first-child {
+                padding-left: 0;
+            }
 
-        .stock-col:last-child {
-            border-right: none;
-            padding-right: 0;
-        }
+            .stock-col:last-child {
+                border-right: none;
+                padding-right: 0;
+            }
 
         .stock-col-label {
             font-size: 11.5px;
@@ -310,9 +136,9 @@
             transition: border-color 0.15s ease;
         }
 
-        .input-custom:focus, .select-custom:focus {
-            border-color: #94A3B8;
-        }
+            .input-custom:focus, .select-custom:focus {
+                border-color: #94A3B8;
+            }
 
         .input-group-two {
             display: grid;
@@ -329,10 +155,10 @@
             line-height: 1.5;
         }
 
-        .conversion-box strong {
-            font-weight: 600;
-            color: var(--text-heading);
-        }
+            .conversion-box strong {
+                font-weight: 600;
+                color: var(--text-heading);
+            }
 
         .btn-submit-navy {
             width: 100%;
@@ -347,9 +173,9 @@
             transition: background-color 0.15s ease;
         }
 
-        .btn-submit-navy:hover {
-            background-color: var(--navy-hover);
-        }
+            .btn-submit-navy:hover {
+                background-color: var(--navy-hover);
+            }
 
         /* ========================================================= */
         /* SISTEMA PROFESIONAL DE FILTRADO ESCALABLE (1000+ ITEMS)   */
@@ -383,10 +209,10 @@
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .search-input-custom:focus {
-            border-color: #64748B;
-            box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.1);
-        }
+            .search-input-custom:focus {
+                border-color: #64748B;
+                box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.1);
+            }
 
         .search-clear-btn {
             position: absolute;
@@ -403,9 +229,9 @@
             display: none;
         }
 
-        .search-clear-btn:hover {
-            color: var(--text-heading);
-        }
+            .search-clear-btn:hover {
+                color: var(--text-heading);
+            }
 
         /* Fila de 4 Filtros Píldora */
         .filters-strip {
@@ -439,35 +265,35 @@
             user-select: none;
         }
 
-        .filter-pill-btn:hover {
-            border-color: #94A3B8;
-            background-color: #F8FAFC;
-            color: var(--text-heading);
-        }
+            .filter-pill-btn:hover {
+                border-color: #94A3B8;
+                background-color: #F8FAFC;
+                color: var(--text-heading);
+            }
 
-        .filter-pill-btn.is-active {
-            background-color: #1E293B;
-            border-color: #1E293B;
-            color: #FFFFFF;
-            font-weight: 600;
-        }
+            .filter-pill-btn.is-active {
+                background-color: #1E293B;
+                border-color: #1E293B;
+                color: #FFFFFF;
+                font-weight: 600;
+            }
 
-        .filter-pill-btn.is-active svg {
-            stroke: #FFFFFF;
-        }
+                .filter-pill-btn.is-active svg {
+                    stroke: #FFFFFF;
+                }
 
-        .filter-pill-btn svg.chevron-icon {
-            width: 10px;
-            height: 10px;
-            stroke-width: 2.2;
-            stroke: currentColor;
-            fill: none;
-            transition: transform 0.15s ease;
-        }
+            .filter-pill-btn svg.chevron-icon {
+                width: 10px;
+                height: 10px;
+                stroke-width: 2.2;
+                stroke: currentColor;
+                fill: none;
+                transition: transform 0.15s ease;
+            }
 
-        .filter-pill-btn.menu-open svg.chevron-icon {
-            transform: rotate(180deg);
-        }
+            .filter-pill-btn.menu-open svg.chevron-icon {
+                transform: rotate(180deg);
+            }
 
         /* Menús flotantes tipo Combobox con buscador interno */
         .filter-dropdown-menu {
@@ -486,14 +312,21 @@
             display: none;
         }
 
-        .filter-dropdown-menu.show {
-            display: block;
-            animation: fadeInMenu 0.12s ease-out;
-        }
+            .filter-dropdown-menu.show {
+                display: block;
+                animation: fadeInMenu 0.12s ease-out;
+            }
 
         @@keyframes fadeInMenu {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .popover-search-header {
@@ -527,9 +360,9 @@
             background-color: #FFFFFF;
         }
 
-        .popover-search-input:focus {
-            border-color: #64748B;
-        }
+            .popover-search-input:focus {
+                border-color: #64748B;
+            }
 
         .popover-options-scroll {
             max-height: 180px;
@@ -537,14 +370,14 @@
             padding: 4px 0;
         }
 
-        .popover-options-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
+            .popover-options-scroll::-webkit-scrollbar {
+                width: 5px;
+            }
 
-        .popover-options-scroll::-webkit-scrollbar-thumb {
-            background-color: #CBD5E1;
-            border-radius: 4px;
-        }
+            .popover-options-scroll::-webkit-scrollbar-thumb {
+                background-color: #CBD5E1;
+                border-radius: 4px;
+            }
 
         .menu-heading {
             padding: 5px 12px;
@@ -569,23 +402,23 @@
             text-overflow: ellipsis;
         }
 
-        .menu-option:hover {
-            background-color: #F1F5F9;
-            color: #0F172A;
-        }
+            .menu-option:hover {
+                background-color: #F1F5F9;
+                color: #0F172A;
+            }
 
-        .menu-option.selected {
-            background-color: #F8FAFC;
-            font-weight: 600;
-            color: #1E293B;
-        }
+            .menu-option.selected {
+                background-color: #F8FAFC;
+                font-weight: 600;
+                color: #1E293B;
+            }
 
-        .menu-option.selected::after {
-            content: "✓";
-            font-weight: 700;
-            color: #1E293B;
-            font-size: 12px;
-        }
+                .menu-option.selected::after {
+                    content: "✓";
+                    font-weight: 700;
+                    color: #1E293B;
+                    font-size: 12px;
+                }
 
         .no-options-msg {
             padding: 10px 12px;
@@ -618,21 +451,21 @@
             font-weight: 500;
         }
 
-        .filter-chip button {
-            background: none;
-            border: none;
-            color: #64748B;
-            cursor: pointer;
-            font-size: 12px;
-            line-height: 1;
-            padding: 0;
-            display: flex;
-            align-items: center;
-        }
+            .filter-chip button {
+                background: none;
+                border: none;
+                color: #64748B;
+                cursor: pointer;
+                font-size: 12px;
+                line-height: 1;
+                padding: 0;
+                display: flex;
+                align-items: center;
+            }
 
-        .filter-chip button:hover {
-            color: #DC2626;
-        }
+                .filter-chip button:hover {
+                    color: #DC2626;
+                }
 
         .btn-clear-all-filters {
             background: none;
@@ -645,9 +478,9 @@
             text-decoration: underline;
         }
 
-        .btn-clear-all-filters:hover {
-            color: #0369A1;
-        }
+            .btn-clear-all-filters:hover {
+                color: #0369A1;
+            }
 
         .subheading-section {
             font-size: 13px;
@@ -668,10 +501,10 @@
             position: relative;
         }
 
-        .entry-detail-card:hover {
-            border-color: #CBD5E1;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-        }
+            .entry-detail-card:hover {
+                border-color: #CBD5E1;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            }
 
         .entry-card-header {
             display: flex;
@@ -711,13 +544,13 @@
             line-height: 1.3;
         }
 
-        .btn-card-action svg {
-            width: 11px;
-            height: 11px;
-            stroke: currentColor;
-            stroke-width: 2;
-            fill: none;
-        }
+            .btn-card-action svg {
+                width: 11px;
+                height: 11px;
+                stroke: currentColor;
+                stroke-width: 2;
+                fill: none;
+            }
 
         .btn-action-edit:hover {
             background-color: #F1F5F9;
@@ -735,10 +568,10 @@
             color: #475569;
         }
 
-        .entry-info-line strong {
-            color: var(--text-heading);
-            font-weight: 600;
-        }
+            .entry-info-line strong {
+                color: var(--text-heading);
+                font-weight: 600;
+            }
 
         .other-entries-note {
             font-size: 12px;
@@ -764,14 +597,19 @@
             padding: 16px;
         }
 
-        .custom-modal-backdrop.show {
-            display: flex;
-            animation: modalFadeIn 0.15s ease-out;
-        }
+            .custom-modal-backdrop.show {
+                display: flex;
+                animation: modalFadeIn 0.15s ease-out;
+            }
 
         @@keyframes modalFadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
 
         .custom-modal-box {
@@ -786,8 +624,15 @@
         }
 
         @@keyframes modalSlideUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .modal-header-custom {
@@ -815,9 +660,9 @@
             padding: 2px 6px;
         }
 
-        .modal-close-btn:hover {
-            color: var(--text-heading);
-        }
+            .modal-close-btn:hover {
+                color: var(--text-heading);
+            }
 
         .modal-body-custom {
             padding: 18px 20px;
@@ -845,9 +690,9 @@
             cursor: pointer;
         }
 
-        .btn-modal-cancel:hover {
-            background-color: #F1F5F9;
-        }
+            .btn-modal-cancel:hover {
+                background-color: #F1F5F9;
+            }
 
         .btn-modal-danger {
             height: 36px;
@@ -861,9 +706,9 @@
             cursor: pointer;
         }
 
-        .btn-modal-danger:hover {
-            background-color: #B91C1C;
-        }
+            .btn-modal-danger:hover {
+                background-color: #B91C1C;
+            }
 
         .btn-modal-save {
             height: 36px;
@@ -877,561 +722,453 @@
             cursor: pointer;
         }
 
-        .btn-modal-save:hover {
-            background-color: var(--navy-hover);
-        }
+            .btn-modal-save:hover {
+                background-color: var(--navy-hover);
+            }
 
-        /* Responsive Mobile */
         @@media (max-width: 992px) {
-            .saas-layout {
-                flex-direction: column;
-            }
-            .saas-sidebar {
-                width: 100%;
-                border-right: none;
-                border-bottom: 1px solid var(--border-subtle);
-                padding: 12px 16px;
-            }
-            .brand-header {
-                padding-bottom: 12px;
-            }
-            .sidebar-nav {
-                flex-direction: row;
-                overflow-x: auto;
-            }
-            .saas-main {
-                padding: 16px;
-            }
             .stock-summary-bar {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 12px;
             }
+
             .stock-col {
                 border-right: none;
                 border-bottom: 1px solid var(--border-subtle);
                 padding-bottom: 8px;
             }
+
             .content-grid {
                 grid-template-columns: 1fr;
             }
         }
     </style>
-</head>
-<body>
+}
 
-<div class="saas-layout">
-    <!-- BARRA LATERAL IZQUIERDA (220px) -->
-    <aside class="saas-sidebar">
-        <!-- Logo AquaSys -->
-        <div class="brand-header">
-            <div class="brand-logo-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;">
-                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-                </svg>
-            </div>
-            <span class="brand-name">AquaSys</span>
+<!-- BARRA SUPERIOR DE STOCK (4 COLUMNAS COMPACTAS) -->
+<div class="stock-summary-bar">
+    <!-- 1. Alimento Iniciador -->
+    <div class="stock-col">
+        <div class="stock-col-label">Alimento Iniciador:</div>
+        <div class="stock-col-val">
+            <span>@iniciador.StockActualQuintales.ToString("N2") qq / @iniciador.StockActualLibras.ToString("N0") lb</span>
+            @if (iniciador.AlertaStockCriticoActiva)
+            {
+                <span class="status-critico">(Stock Crítico)</span>
+            }
+            else
+            {
+                <span class="status-optimo">(Óptimo)</span>
+            }
         </div>
+    </div>
 
-        <!-- Menú de Navegación -->
-        <ul class="sidebar-nav">
-            <li>
-                <a href="/" class="nav-item-link">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                    <span>Dashboard</span>
-                </a>
-            </li>
-            <li>
-                <a href="#registrarForm" class="nav-item-link">
-                    <svg viewBox="0 0 24 24"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 21h14"></path></svg>
-                    <span>Entrada</span>
-                </a>
-            </li>
-            <li>
-                <a href="/Almacen" class="nav-item-link active">
-                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                    <span>Almacén</span>
-                </a>
-            </li>
-            <li>
-                <a href="/Estanques" class="nav-item-link">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>
-                    <span>Estanques</span>
-                </a>
-            </li>
-            <li>
-                <a href="/Oxigenacion" class="nav-item-link">
-                    <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
-                    <span>Oxigenación</span>
-                </a>
-            </li>
-            <li>
-                <a href="#historialArea" class="nav-item-link">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    <span>Historial</span>
-                </a>
-            </li>
-            <li>
-                <a href="#" class="nav-item-link">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    <span>Ajustes</span>
-                </a>
-            </li>
-        </ul>
-    </aside>
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="saas-main">
-        <!-- Barra de Título y Acciones de Usuario -->
-        <div class="top-action-bar">
-            <h1 class="page-title">Gestión de Almacén - Finca Santana</h1>
-            <div class="user-actions">
-                <button type="button" class="icon-btn" title="Notificaciones">
-                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                </button>
-                <div class="avatar-circle" title="Usuario Propietario">
-                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                </div>
-            </div>
+    <!-- 2. Alimento Crecimiento -->
+    <div class="stock-col">
+        <div class="stock-col-label">Alimento Crecimiento:</div>
+        <div class="stock-col-val">
+            <span>@crecimiento.StockActualQuintales.ToString("N2") qq / @crecimiento.StockActualLibras.ToString("N0") lb</span>
+            @if (crecimiento.AlertaStockCriticoActiva)
+            {
+                <span class="status-critico">(Stock Crítico)</span>
+            }
+            else
+            {
+                <span class="status-optimo">(Óptimo)</span>
+            }
         </div>
+    </div>
 
-        @if (TempData["Exito"] != null)
-        {
-            <div class="alert alert-success py-2 px-3 small mb-3 border-0" style="background-color: #F0FDF4; color: #166534; border-left: 4px solid #16A34A !important;">
-                @TempData["Exito"]
-            </div>
-        }
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger py-2 px-3 small mb-3 border-0" style="background-color: #FEF2F2; color: #991B1B; border-left: 4px solid #DC2626 !important;">
-                @TempData["Error"]
-            </div>
-        }
-
-        <!-- BARRA SUPERIOR DE STOCK (4 COLUMNAS COMPACTAS) -->
-        <div class="stock-summary-bar">
-            <!-- 1. Alimento Iniciador -->
-            <div class="stock-col">
-                <div class="stock-col-label">Alimento Iniciador:</div>
-                <div class="stock-col-val">
-                    <span>@iniciador.StockActualQuintales.ToString("N2") qq / @iniciador.StockActualLibras.ToString("N0") lb</span>
-                    @if (iniciador.AlertaStockCriticoActiva)
-                    {
-                        <span class="status-critico">(Stock Crítico)</span>
-                    }
-                    else
-                    {
-                        <span class="status-optimo">(Óptimo)</span>
-                    }
-                </div>
-            </div>
-
-            <!-- 2. Alimento Crecimiento -->
-            <div class="stock-col">
-                <div class="stock-col-label">Alimento Crecimiento:</div>
-                <div class="stock-col-val">
-                    <span>@crecimiento.StockActualQuintales.ToString("N2") qq / @crecimiento.StockActualLibras.ToString("N0") lb</span>
-                    @if (crecimiento.AlertaStockCriticoActiva)
-                    {
-                        <span class="status-critico">(Stock Crítico)</span>
-                    }
-                    else
-                    {
-                        <span class="status-optimo">(Óptimo)</span>
-                    }
-                </div>
-            </div>
-
-            <!-- 3. Alimento Engorde -->
-            <div class="stock-col">
-                <div class="stock-col-label">Alimento Engorde:</div>
-                <div class="stock-col-val">
-                    <span>@engorde.StockActualQuintales.ToString("N2") qq / @engorde.StockActualLibras.ToString("N0") lb</span>
-                    @if (engorde.AlertaStockCriticoActiva)
-                    {
-                        <span class="status-critico">(Stock Crítico)</span>
-                    }
-                    else
-                    {
-                        <span class="status-optimo">(Óptimo)</span>
-                    }
-                </div>
-            </div>
-
-            <!-- 4. Insumo Sanitario -->
-            <div class="stock-col">
-                <div class="stock-col-label">Insumo Sanitario:</div>
-                <div class="stock-col-val">
-                    <span>@sanitario.StockActualLibras.ToString("N2") lb</span>
-                    @if (sanitario.AlertaStockCriticoActiva)
-                    {
-                        <span class="status-critico">(Stock Crítico)</span>
-                    }
-                    else
-                    {
-                        <span class="status-optimo">(Óptimo)</span>
-                    }
-                </div>
-            </div>
+    <!-- 3. Alimento Engorde -->
+    <div class="stock-col">
+        <div class="stock-col-label">Alimento Engorde:</div>
+        <div class="stock-col-val">
+            <span>@engorde.StockActualQuintales.ToString("N2") qq / @engorde.StockActualLibras.ToString("N0") lb</span>
+            @if (engorde.AlertaStockCriticoActiva)
+            {
+                <span class="status-critico">(Stock Crítico)</span>
+            }
+            else
+            {
+                <span class="status-optimo">(Óptimo)</span>
+            }
         </div>
+    </div>
 
-        <!-- GRID PRINCIPAL DE CONTENIDO (2 COLUMNAS) -->
-        <div class="content-grid">
-            <!-- COLUMNA IZQUIERDA: REGISTRAR ENTRADA -->
-            <div class="panel-card" id="registrarForm">
-                <h2 class="card-header-title">Registrar Entrada</h2>
-
-                <form asp-action="RegistrarEntrada" method="post" id="formRegistroEntrada">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" asp-for="UsuarioPropietarioId" value="1" />
-
-                    <!-- Tipo de Entrada -->
-                    <div class="form-group-custom">
-                        <label class="label-custom">Tipo de Entrada</label>
-                        <select asp-for="TipoEntrada" class="select-custom" id="selectTipoEntrada" required>
-                            <option value="" disabled selected>Tipo de Entrada</option>
-                            <option value="Alimento por Quintales">Alimento por Quintales</option>
-                            <option value="Insumo Sanitario / Desparasitante">Insumo Sanitario / Desparasitante</option>
-                        </select>
-                    </div>
-
-                    <!-- Producto -->
-                    <div class="form-group-custom">
-                        <label class="label-custom">Producto</label>
-                        <select asp-for="InsumoId" class="select-custom" id="selectInsumo" required>
-                            <option value="" disabled selected>Producto</option>
-                            @foreach (var ins in stockList)
-                            {
-                                <option value="@ins.Id"
-                                        data-nombre="@ins.NombreProducto"
-                                        data-categoria="@ins.Categoria"
-                                        data-etapa="@(ins.EtapaAlimento ?? "")"
-                                        data-costo="@ins.CostoReferenciaQuintal">
-                                    @(string.IsNullOrEmpty(ins.EtapaAlimento) ? ins.NombreProducto : ins.EtapaAlimento)
-                                </option>
-                            }
-                        </select>
-                        <input type="hidden" asp-for="EtapaAlimento" id="hiddenEtapaAlimento" value="" />
-                    </div>
-
-                    <!-- Fecha -->
-                    <div class="form-group-custom">
-                        <label class="label-custom">Fecha</label>
-                        <input asp-for="FechaEntrada" type="date" class="input-custom" id="inputFechaEntrada"
-                               value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
-                    </div>
-
-                    <!-- Cantidad y Costo -->
-                    <div class="input-group-two">
-                        <div>
-                            <label class="label-custom" id="labelCantidad">Cantidad (qq)</label>
-                            <input asp-for="CantidadQuintales" type="number" step="0.01" min="0.01"
-                                   class="input-custom" id="inputQuintales" value="10.00" placeholder="10.00" required />
-                        </div>
-                        <div>
-                            <label class="label-custom" id="labelCosto">Costo (RD$)</label>
-                            <input asp-for="CostoUnitario" type="number" step="0.01" min="0.01"
-                                   class="input-custom" id="inputCostoUnitario" value="3600.00" placeholder="3600.00" required />
-                        </div>
-                    </div>
-
-                    <!-- Proveedor y Factura -->
-                    <div class="input-group-two" style="margin-bottom: 8px;">
-                        <div>
-                            <label class="label-custom">Proveedor</label>
-                            <input asp-for="Proveedor" type="text" class="input-custom" id="inputProveedor" placeholder="Ej. Agripac Santana" />
-                        </div>
-                        <div>
-                            <label class="label-custom">Factura / Ref.</label>
-                            <input asp-for="NumeroFacturaReferencia" type="text" class="input-custom" id="inputFactura" placeholder="Ej. FM1" value="FM1" />
-                        </div>
-                    </div>
-
-                    <!-- Conversión y Gasto Dinámico -->
-                    <div class="conversion-box">
-                        <div>Conversión: <span id="previewLibras">10.00 qq &rarr; 1,000 lb</span></div>
-                        <div>Gasto: <span id="previewGastoTotal">RD$ 36,000.00</span></div>
-                    </div>
-
-                    <!-- Botón Registrar Entrada -->
-                    <button type="submit" class="btn-submit-navy">Registrar Entrada</button>
-                </form>
-            </div>
-
-            <!-- COLUMNA DERECHA: HISTORIAL DE ENTRADAS CON BUSCADOR Y CRUD -->
-            <div class="panel-card" id="historialArea">
-                <h2 class="card-header-title">Historial de Entradas</h2>
-
-                <!-- Buscador Omnibar con ícono y botón de borrado rápido -->
-                <div class="search-container">
-                    <svg class="search-icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" id="inputBuscarHistorial" class="search-input-custom" placeholder="Buscar por factura, proveedor, producto, costo..." autocomplete="off" />
-                    <button type="button" id="btnClearSearch" class="search-clear-btn" title="Borrar búsqueda">&times;</button>
-                </div>
-
-                <!-- 4 Filtros Píldora -->
-                <div class="filters-strip">
-                    <!-- 1. Producto (Combobox con buscador interno) -->
-                    <div class="filter-dropdown-wrapper">
-                        <button type="button" class="filter-pill-btn" id="btnFiltroProducto">
-                            <span id="textFiltroProducto">Producto</span>
-                            <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </button>
-                        <div class="filter-dropdown-menu" id="menuFiltroProducto">
-                            <div class="popover-search-header">
-                                <svg class="search-icon-svg-mini" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                                <input type="text" id="inputBuscarProductoInterno" class="popover-search-input" placeholder="Buscar producto..." autocomplete="off" />
-                            </div>
-                            <div class="popover-options-scroll" id="scrollOpcionesProducto">
-                                <div class="menu-option option-item-producto selected" data-value="">Todos los productos</div>
-                                @foreach (var ins in stockList)
-                                {
-                                    <div class="menu-option option-item-producto" data-value="@ins.NombreProducto">@ins.NombreProducto</div>
-                                }
-                                <div class="no-options-msg" id="noProductosMsg" style="display: none;">
-                                    No se encontraron productos
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Etapa -->
-                    <div class="filter-dropdown-wrapper">
-                        <button type="button" class="filter-pill-btn" id="btnFiltroEtapa">
-                            <span id="textFiltroEtapa">Etapa</span>
-                            <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </button>
-                        <div class="filter-dropdown-menu" id="menuFiltroEtapa" style="min-width: 170px;">
-                            <div class="menu-heading">Filtrar por Etapa</div>
-                            <div class="menu-option selected" data-value="">Todas las etapas</div>
-                            <div class="menu-option" data-value="Iniciador">Iniciador</div>
-                            <div class="menu-option" data-value="Crecimiento">Crecimiento</div>
-                            <div class="menu-option" data-value="Engorde">Engorde</div>
-                        </div>
-                    </div>
-
-                    <!-- 3. Proveedor (Combobox con buscador interno para 1,000+ proveedores) -->
-                    <div class="filter-dropdown-wrapper">
-                        <button type="button" class="filter-pill-btn" id="btnFiltroProveedor">
-                            <span id="textFiltroProveedor">Proveedor</span>
-                            <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </button>
-                        <div class="filter-dropdown-menu" id="menuFiltroProveedor">
-                            <div class="popover-search-header">
-                                <svg class="search-icon-svg-mini" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                                <input type="text" id="inputBuscarProveedorInterno" class="popover-search-input" placeholder="Buscar proveedor (ej. Agripac)..." autocomplete="off" />
-                            </div>
-                            <div class="popover-options-scroll" id="scrollOpcionesProveedor">
-                                <div class="menu-option option-item-proveedor selected" data-value="">Todos los proveedores</div>
-                                @foreach (var prov in proveedoresUnicos)
-                                {
-                                    <div class="menu-option option-item-proveedor" data-value="@prov">@prov</div>
-                                }
-                                <div class="no-options-msg" id="noProveedoresMsg" style="display: none;">
-                                    No se encontraron proveedores
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. Fecha (Sin íconos innecesarios) -->
-                    <div class="filter-dropdown-wrapper">
-                        <button type="button" class="filter-pill-btn" id="btnFiltroFecha">
-                            <span id="textFiltroFecha">Fecha</span>
-                            <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </button>
-                        <div class="filter-dropdown-menu p-2" id="menuFiltroFecha" style="min-width: 200px;">
-                            <div class="menu-heading" style="padding: 2px 6px;">Rango Temporal</div>
-                            <div class="menu-option selected" data-value="">Cualquier fecha</div>
-                            <div class="menu-option" data-value="today">Hoy</div>
-                            <div class="menu-option" data-value="7days">Últimos 7 días</div>
-                            <div class="menu-option" data-value="month">Este mes</div>
-                            <div class="pt-2 mt-1 border-top" style="border-color: #F1F5F9 !important;">
-                                <div class="menu-heading" style="padding: 2px 6px 4px 6px;">O Fecha Específica:</div>
-                                <input type="date" id="inputFechaEspecifica" class="form-control form-control-sm" style="font-size: 11.5px; border-color: #CBD5E1;" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Barra Dinámica de Filtros Activos (Chips) -->
-                <div class="active-chips-strip" id="activeChipsContainer" style="display: none;">
-                    <span style="font-size: 11px; color: #64748B; font-weight: 600;">Filtros:</span>
-                    <div id="chipsList" class="d-flex gap-1 flex-wrap"></div>
-                    <button type="button" class="btn-clear-all-filters" id="btnClearAllFilters">Limpiar filtros</button>
-                </div>
-
-                <!-- VISTA POR DEFECTO: ÚLTIMA ENTRADA -->
-                <div id="contenedorUltimaEntrada">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <div class="subheading-section mb-0">Última Entrada</div>
-                        <button type="button" id="btnVerTodoDirecto" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 11.5px; color: #0284C7; font-weight: 500;">
-                            Ver todas (@historialList.Count) &darr;
-                        </button>
-                    </div>
-
-                    @if (ultimaEntrada != null)
-                    {
-                        var esSanitarioUlt = ultimaEntrada.TipoEntrada.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
-                                             ultimaEntrada.NombreProducto.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
-                                             ultimaEntrada.NombreProducto.Contains("Desparasitante", StringComparison.OrdinalIgnoreCase);
-
-                        var mostrarEtapaUlt = !esSanitarioUlt && !string.IsNullOrWhiteSpace(ultimaEntrada.EtapaAlimento);
-
-                        <div class="entry-detail-card" id="cardUltimaEntrada">
-                            <div class="entry-card-header">
-                                <div class="entry-title-line">
-                                    @ultimaEntrada.FechaEntrada.ToString("dd/MM/yyyy") - @ultimaEntrada.NombreProducto @(mostrarEtapaUlt ? $"({ultimaEntrada.EtapaAlimento})" : "")
-                                </div>
-                                <div class="card-actions-group">
-                                    <button type="button" class="btn-card-action btn-action-edit btn-trigger-edit"
-                                            data-id="@ultimaEntrada.Id"
-                                            data-insumoid="@ultimaEntrada.InsumoId"
-                                            data-producto="@ultimaEntrada.NombreProducto"
-                                            data-etapa="@(ultimaEntrada.EtapaAlimento ?? "")"
-                                            data-tipo="@ultimaEntrada.TipoEntrada"
-                                            data-cantidad="@ultimaEntrada.CantidadQuintales"
-                                            data-costo="@ultimaEntrada.CostoUnitario"
-                                            data-proveedor="@(ultimaEntrada.Proveedor ?? "")"
-                                            data-factura="@(ultimaEntrada.NumeroFacturaReferencia ?? "")"
-                                            data-fecha="@ultimaEntrada.FechaEntrada.ToString("yyyy-MM-dd")"
-                                            title="Editar entrada">
-                                        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                                        <span>Editar</span>
-                                    </button>
-                                    <button type="button" class="btn-card-action btn-action-delete btn-trigger-delete"
-                                            data-id="@ultimaEntrada.Id"
-                                            data-producto="@ultimaEntrada.NombreProducto"
-                                            data-fecha="@ultimaEntrada.FechaEntrada.ToString("dd/MM/yyyy")"
-                                            data-cantidad="@(esSanitarioUlt ? $"{ultimaEntrada.CantidadLibrasSumadas:N2} lb" : $"{ultimaEntrada.CantidadQuintales:N2} qq")"
-                                            data-gasto="RD$ @ultimaEntrada.CostoTotalGasto.ToString("N2")"
-                                            data-proveedor="@(string.IsNullOrEmpty(ultimaEntrada.Proveedor) ? "N/A" : ultimaEntrada.Proveedor)@(string.IsNullOrEmpty(ultimaEntrada.NumeroFacturaReferencia) ? "" : $"/{ultimaEntrada.NumeroFacturaReferencia}")"
-                                            title="Anular entrada">
-                                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                                        <span>Anular</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="entry-info-line">
-                                @if (esSanitarioUlt)
-                                {
-                                    <span>Entrada: @ultimaEntrada.CantidadLibrasSumadas.ToString("N2") lb | Suma Stock: +@ultimaEntrada.CantidadLibrasSumadas.ToString("N2") lb</span>
-                                }
-                                else
-                                {
-                                    <span>Compra: @ultimaEntrada.CantidadQuintales.ToString("N2") qq | Suma Stock: +@ultimaEntrada.CantidadLibrasSumadas.ToString("N2") lb</span>
-                                }
-                            </div>
-                            <div class="entry-info-line">
-                                Costo Unit.: $@ultimaEntrada.CostoUnitario.ToString("N2") | Gasto Total: RD$ @ultimaEntrada.CostoTotalGasto.ToString("N2")
-                            </div>
-                            <div class="entry-info-line">
-                                Proveedor: @(string.IsNullOrEmpty(ultimaEntrada.Proveedor) ? "N/A" : ultimaEntrada.Proveedor)@(string.IsNullOrEmpty(ultimaEntrada.NumeroFacturaReferencia) ? "" : $"/{ultimaEntrada.NumeroFacturaReferencia}")
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="entry-detail-card">
-                            <div class="entry-title-line">18/07/2024 - Alimento Engorde (Engorde)</div>
-                            <div class="entry-info-line">Compra: 10.00 qq | Suma Stock: +1,000.00 lb</div>
-                            <div class="entry-info-line">Costo Unit.: $3,600.00 | Gasto Total: RD$ 36,000.00</div>
-                            <div class="entry-info-line">Proveedor: Factura/FM1</div>
-                        </div>
-                    }
-
-                    <div class="other-entries-note">
-                        Otras entradas - Use buscar y filtros para explorar
-                    </div>
-                </div>
-
-                <!-- VISTA DINÁMICA DE RESULTADOS AL BUSCAR O FILTRAR -->
-                <div id="contenedorResultadosBusqueda" style="display: none;">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="subheading-section mb-0" id="contadorResultados">Coincidencias</span>
-                        <button type="button" id="btnVolverUltima" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 11.5px; color: #0284C7;">
-                            &larr; Volver a Última Entrada
-                        </button>
-                    </div>
-
-                    <div class="d-flex flex-column gap-2" id="listaHistorialScroll" style="max-height: 380px; overflow-y: auto; padding-right: 4px;">
-                        @foreach (var mov in historialList)
-                        {
-                            var esSanitario = mov.TipoEntrada.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
-                                              mov.NombreProducto.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
-                                              mov.NombreProducto.Contains("Desparasitante", StringComparison.OrdinalIgnoreCase);
-
-                            var mostrarEtapa = !esSanitario && !string.IsNullOrWhiteSpace(mov.EtapaAlimento);
-
-                            <div class="entry-detail-card item-historial"
-                                 data-texto="@($"{mov.NombreProducto} {mov.EtapaAlimento} {mov.Proveedor} {mov.NumeroFacturaReferencia} {mov.TipoEntrada} {mov.CostoTotalGasto:N2}".ToLower())"
-                                 data-producto="@mov.NombreProducto"
-                                 data-etapa="@(mostrarEtapa ? mov.EtapaAlimento! : "")"
-                                 data-proveedor="@(mov.Proveedor?.ToLower() ?? "")"
-                                 data-fecha="@mov.FechaEntrada.ToString("yyyy-MM-dd")">
-                                <div class="entry-card-header">
-                                    <div class="entry-title-line card-title-target">
-                                        @mov.FechaEntrada.ToString("dd/MM/yyyy") - @mov.NombreProducto @(mostrarEtapa ? $"({mov.EtapaAlimento})" : "")
-                                    </div>
-                                    <div class="card-actions-group">
-                                        <button type="button" class="btn-card-action btn-action-edit btn-trigger-edit"
-                                                data-id="@mov.Id"
-                                                data-insumoid="@mov.InsumoId"
-                                                data-producto="@mov.NombreProducto"
-                                                data-etapa="@(mov.EtapaAlimento ?? "")"
-                                                data-tipo="@mov.TipoEntrada"
-                                                data-cantidad="@mov.CantidadQuintales"
-                                                data-costo="@mov.CostoUnitario"
-                                                data-proveedor="@(mov.Proveedor ?? "")"
-                                                data-factura="@(mov.NumeroFacturaReferencia ?? "")"
-                                                data-fecha="@mov.FechaEntrada.ToString("yyyy-MM-dd")"
-                                                title="Editar entrada">
-                                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                                            <span>Editar</span>
-                                        </button>
-                                        <button type="button" class="btn-card-action btn-action-delete btn-trigger-delete"
-                                                data-id="@mov.Id"
-                                                data-producto="@mov.NombreProducto"
-                                                data-fecha="@mov.FechaEntrada.ToString("dd/MM/yyyy")"
-                                                data-cantidad="@(esSanitario ? $"{mov.CantidadLibrasSumadas:N2} lb" : $"{mov.CantidadQuintales:N2} qq")"
-                                                data-gasto="RD$ @mov.CostoTotalGasto.ToString("N2")"
-                                                data-proveedor="@(string.IsNullOrEmpty(mov.Proveedor) ? "N/A" : mov.Proveedor)@(string.IsNullOrEmpty(mov.NumeroFacturaReferencia) ? "" : $"/{mov.NumeroFacturaReferencia}")"
-                                                title="Anular entrada">
-                                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                                            <span>Anular</span>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="entry-info-line">
-                                    @if (esSanitario)
-                                    {
-                                        <span>Entrada: @mov.CantidadLibrasSumadas.ToString("N2") lb | Suma Stock: +@mov.CantidadLibrasSumadas.ToString("N2") lb</span>
-                                    }
-                                    else
-                                    {
-                                        <span>Compra: @mov.CantidadQuintales.ToString("N2") qq | Suma Stock: +@mov.CantidadLibrasSumadas.ToString("N2") lb</span>
-                                    }
-                                </div>
-                                <div class="entry-info-line">
-                                    Costo Unit.: $@mov.CostoUnitario.ToString("N2") | Gasto Total: RD$ @mov.CostoTotalGasto.ToString("N2")
-                                </div>
-                                <div class="entry-info-line card-prov-target">
-                                    Proveedor: @(string.IsNullOrEmpty(mov.Proveedor) ? "N/A" : mov.Proveedor)@(string.IsNullOrEmpty(mov.NumeroFacturaReferencia) ? "" : $"/{mov.NumeroFacturaReferencia}")
-                                </div>
-                            </div>
-                        }
-
-                        <div id="sinResultadosMsg" class="entry-detail-card text-muted text-center py-4" style="display: none; background-color: #FAFAFA;">
-                            <div style="font-size: 20px; margin-bottom: 4px;">🔍</div>
-                            <div style="font-weight: 600; color: #475569; margin-bottom: 2px;">No se encontraron resultados</div>
-                            <div style="font-size: 11.5px; color: #94A3B8;">Intenta ajustar los filtros o el término de búsqueda</div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+    <!-- 4. Insumo Sanitario -->
+    <div class="stock-col">
+        <div class="stock-col-label">Insumo Sanitario:</div>
+        <div class="stock-col-val">
+            <span>@sanitario.StockActualLibras.ToString("N2") lb</span>
+            @if (sanitario.AlertaStockCriticoActiva)
+            {
+                <span class="status-critico">(Stock Crítico)</span>
+            }
+            else
+            {
+                <span class="status-optimo">(Óptimo)</span>
+            }
         </div>
-    </main>
+    </div>
 </div>
+
+<!-- GRID PRINCIPAL DE CONTENIDO (2 COLUMNAS) -->
+<div class="content-grid">
+    <!-- COLUMNA IZQUIERDA: REGISTRAR ENTRADA -->
+    <div class="panel-card" id="registrarForm">
+        <h2 class="card-header-title">Registrar Entrada</h2>
+
+        <form asp-action="RegistrarEntrada" method="post" id="formRegistroEntrada">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="UsuarioPropietarioId" value="1" />
+
+            <!-- Tipo de Entrada -->
+            <div class="form-group-custom">
+                <label class="label-custom">Tipo de Entrada</label>
+                <select asp-for="TipoEntrada" class="select-custom" id="selectTipoEntrada" required>
+                    <option value="" disabled selected>Tipo de Entrada</option>
+                    <option value="Alimento por Quintales">Alimento por Quintales</option>
+                    <option value="Insumo Sanitario / Desparasitante">Insumo Sanitario / Desparasitante</option>
+                </select>
+            </div>
+
+            <!-- Producto -->
+            <div class="form-group-custom">
+                <label class="label-custom">Producto</label>
+                <select asp-for="InsumoId" class="select-custom" id="selectInsumo" required>
+                    <option value="" disabled selected>Producto</option>
+                    @foreach (var ins in stockList)
+                    {
+                        <option value="@ins.Id"
+                                data-nombre="@ins.NombreProducto"
+                                data-categoria="@ins.Categoria"
+                                data-etapa="@(ins.EtapaAlimento ?? "")"
+                                data-costo="@ins.CostoReferenciaQuintal">
+                            @(string.IsNullOrEmpty(ins.EtapaAlimento) ? ins.NombreProducto : ins.EtapaAlimento)
+                        </option>
+                    }
+                </select>
+                <input type="hidden" asp-for="EtapaAlimento" id="hiddenEtapaAlimento" value="" />
+            </div>
+
+            <!-- Fecha -->
+            <div class="form-group-custom">
+                <label class="label-custom">Fecha</label>
+                <input asp-for="FechaEntrada" type="date" class="input-custom" id="inputFechaEntrada"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+            </div>
+
+            <!-- Cantidad y Costo -->
+            <div class="input-group-two">
+                <div>
+                    <label class="label-custom" id="labelCantidad">Cantidad (qq)</label>
+                    <input asp-for="CantidadQuintales" type="number" step="0.01" min="0.01"
+                           class="input-custom" id="inputQuintales" value="10.00" placeholder="10.00" required />
+                </div>
+                <div>
+                    <label class="label-custom" id="labelCosto">Costo (RD$)</label>
+                    <input asp-for="CostoUnitario" type="number" step="0.01" min="0.01"
+                           class="input-custom" id="inputCostoUnitario" value="3600.00" placeholder="3600.00" required />
+                </div>
+            </div>
+
+            <!-- Proveedor y Factura -->
+            <div class="input-group-two" style="margin-bottom: 8px;">
+                <div>
+                    <label class="label-custom">Proveedor</label>
+                    <input asp-for="Proveedor" type="text" class="input-custom" id="inputProveedor" placeholder="Ej. Agripac Santana" />
+                </div>
+                <div>
+                    <label class="label-custom">Factura / Ref.</label>
+                    <input asp-for="NumeroFacturaReferencia" type="text" class="input-custom" id="inputFactura" placeholder="Ej. FM1" value="FM1" />
+                </div>
+            </div>
+
+            <!-- Conversión y Gasto Dinámico -->
+            <div class="conversion-box">
+                <div>Conversión: <span id="previewLibras">10.00 qq &rarr; 1,000 lb</span></div>
+                <div>Gasto: <span id="previewGastoTotal">RD$ 36,000.00</span></div>
+            </div>
+
+            <!-- Botón Registrar Entrada -->
+            <button type="submit" class="btn-submit-navy">Registrar Entrada</button>
+        </form>
+    </div>
+
+    <!-- COLUMNA DERECHA: HISTORIAL DE ENTRADAS CON BUSCADOR Y CRUD -->
+    <div class="panel-card" id="historialArea">
+        <h2 class="card-header-title">Historial de Entradas</h2>
+
+        <!-- Buscador Omnibar con ícono y botón de borrado rápido -->
+        <div class="search-container">
+            <svg class="search-icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="inputBuscarHistorial" class="search-input-custom" placeholder="Buscar por factura, proveedor, producto, costo..." autocomplete="off" />
+            <button type="button" id="btnClearSearch" class="search-clear-btn" title="Borrar búsqueda">&times;</button>
+        </div>
+
+        <!-- 4 Filtros Píldora -->
+        <div class="filters-strip">
+            <!-- 1. Producto (Combobox con buscador interno) -->
+            <div class="filter-dropdown-wrapper">
+                <button type="button" class="filter-pill-btn" id="btnFiltroProducto">
+                    <span id="textFiltroProducto">Producto</span>
+                    <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="filter-dropdown-menu" id="menuFiltroProducto">
+                    <div class="popover-search-header">
+                        <svg class="search-icon-svg-mini" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="inputBuscarProductoInterno" class="popover-search-input" placeholder="Buscar producto..." autocomplete="off" />
+                    </div>
+                    <div class="popover-options-scroll" id="scrollOpcionesProducto">
+                        <div class="menu-option option-item-producto selected" data-value="">Todos los productos</div>
+                        @foreach (var ins in stockList)
+                        {
+                            <div class="menu-option option-item-producto" data-value="@ins.NombreProducto">@ins.NombreProducto</div>
+                        }
+                        <div class="no-options-msg" id="noProductosMsg" style="display: none;">
+                            No se encontraron productos
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Etapa -->
+            <div class="filter-dropdown-wrapper">
+                <button type="button" class="filter-pill-btn" id="btnFiltroEtapa">
+                    <span id="textFiltroEtapa">Etapa</span>
+                    <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="filter-dropdown-menu" id="menuFiltroEtapa" style="min-width: 170px;">
+                    <div class="menu-heading">Filtrar por Etapa</div>
+                    <div class="menu-option selected" data-value="">Todas las etapas</div>
+                    <div class="menu-option" data-value="Iniciador">Iniciador</div>
+                    <div class="menu-option" data-value="Crecimiento">Crecimiento</div>
+                    <div class="menu-option" data-value="Engorde">Engorde</div>
+                </div>
+            </div>
+
+            <!-- 3. Proveedor (Combobox con buscador interno para 1,000+ proveedores) -->
+            <div class="filter-dropdown-wrapper">
+                <button type="button" class="filter-pill-btn" id="btnFiltroProveedor">
+                    <span id="textFiltroProveedor">Proveedor</span>
+                    <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="filter-dropdown-menu" id="menuFiltroProveedor">
+                    <div class="popover-search-header">
+                        <svg class="search-icon-svg-mini" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="inputBuscarProveedorInterno" class="popover-search-input" placeholder="Buscar proveedor (ej. Agripac)..." autocomplete="off" />
+                    </div>
+                    <div class="popover-options-scroll" id="scrollOpcionesProveedor">
+                        <div class="menu-option option-item-proveedor selected" data-value="">Todos los proveedores</div>
+                        @foreach (var prov in proveedoresUnicos)
+                        {
+                            <div class="menu-option option-item-proveedor" data-value="@prov">@prov</div>
+                        }
+                        <div class="no-options-msg" id="noProveedoresMsg" style="display: none;">
+                            No se encontraron proveedores
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Fecha (Sin íconos innecesarios) -->
+            <div class="filter-dropdown-wrapper">
+                <button type="button" class="filter-pill-btn" id="btnFiltroFecha">
+                    <span id="textFiltroFecha">Fecha</span>
+                    <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="filter-dropdown-menu p-2" id="menuFiltroFecha" style="min-width: 200px;">
+                    <div class="menu-heading" style="padding: 2px 6px;">Rango Temporal</div>
+                    <div class="menu-option selected" data-value="">Cualquier fecha</div>
+                    <div class="menu-option" data-value="today">Hoy</div>
+                    <div class="menu-option" data-value="7days">Últimos 7 días</div>
+                    <div class="menu-option" data-value="month">Este mes</div>
+                    <div class="pt-2 mt-1 border-top" style="border-color: #F1F5F9 !important;">
+                        <div class="menu-heading" style="padding: 2px 6px 4px 6px;">O Fecha Específica:</div>
+                        <input type="date" id="inputFechaEspecifica" class="form-control form-control-sm" style="font-size: 11.5px; border-color: #CBD5E1;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra Dinámica de Filtros Activos (Chips) -->
+        <div class="active-chips-strip" id="activeChipsContainer" style="display: none;">
+            <span style="font-size: 11px; color: #64748B; font-weight: 600;">Filtros:</span>
+            <div id="chipsList" class="d-flex gap-1 flex-wrap"></div>
+            <button type="button" class="btn-clear-all-filters" id="btnClearAllFilters">Limpiar filtros</button>
+        </div>
+
+        <!-- VISTA POR DEFECTO: ÚLTIMA ENTRADA -->
+        <div id="contenedorUltimaEntrada">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <div class="subheading-section mb-0">Última Entrada</div>
+                <button type="button" id="btnVerTodoDirecto" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 11.5px; color: #0284C7; font-weight: 500;">
+                    Ver todas (@historialList.Count) &darr;
+                </button>
+            </div>
+
+            @if (ultimaEntrada != null)
+            {
+                var esSanitarioUlt = ultimaEntrada.TipoEntrada.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
+                                     ultimaEntrada.NombreProducto.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
+                                     ultimaEntrada.NombreProducto.Contains("Desparasitante", StringComparison.OrdinalIgnoreCase);
+
+                var mostrarEtapaUlt = !esSanitarioUlt && !string.IsNullOrWhiteSpace(ultimaEntrada.EtapaAlimento);
+
+                <div class="entry-detail-card" id="cardUltimaEntrada">
+                    <div class="entry-card-header">
+                        <div class="entry-title-line">
+                            @ultimaEntrada.FechaEntrada.ToString("dd/MM/yyyy") - @ultimaEntrada.NombreProducto @(mostrarEtapaUlt ? $"({ultimaEntrada.EtapaAlimento})" : "")
+                        </div>
+                        <div class="card-actions-group">
+                            <button type="button" class="btn-card-action btn-action-edit btn-trigger-edit"
+                                    data-id="@ultimaEntrada.Id"
+                                    data-insumoid="@ultimaEntrada.InsumoId"
+                                    data-producto="@ultimaEntrada.NombreProducto"
+                                    data-etapa="@(ultimaEntrada.EtapaAlimento ?? "")"
+                                    data-tipo="@ultimaEntrada.TipoEntrada"
+                                    data-cantidad="@ultimaEntrada.CantidadQuintales"
+                                    data-costo="@ultimaEntrada.CostoUnitario"
+                                    data-proveedor="@(ultimaEntrada.Proveedor ?? "")"
+                                    data-factura="@(ultimaEntrada.NumeroFacturaReferencia ?? "")"
+                                    data-fecha="@ultimaEntrada.FechaEntrada.ToString("yyyy-MM-dd")"
+                                    title="Editar entrada">
+                                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                <span>Editar</span>
+                            </button>
+                            <button type="button" class="btn-card-action btn-action-delete btn-trigger-delete"
+                                    data-id="@ultimaEntrada.Id"
+                                    data-producto="@ultimaEntrada.NombreProducto"
+                                    data-fecha="@ultimaEntrada.FechaEntrada.ToString("dd/MM/yyyy")"
+                                    data-cantidad="@(esSanitarioUlt ? $"{ultimaEntrada.CantidadLibrasSumadas:N2} lb" : $"{ultimaEntrada.CantidadQuintales:N2} qq")"
+                                    data-gasto="RD$ @ultimaEntrada.CostoTotalGasto.ToString("N2")"
+                                    data-proveedor="@(string.IsNullOrEmpty(ultimaEntrada.Proveedor) ? "N/A" : ultimaEntrada.Proveedor)@(string.IsNullOrEmpty(ultimaEntrada.NumeroFacturaReferencia) ? "" : $"/{ultimaEntrada.NumeroFacturaReferencia}")"
+                                    title="Anular entrada">
+                                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                <span>Anular</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="entry-info-line">
+                        @if (esSanitarioUlt)
+                        {
+                            <span>Entrada: @ultimaEntrada.CantidadLibrasSumadas.ToString("N2") lb | Suma Stock: +@ultimaEntrada.CantidadLibrasSumadas.ToString("N2") lb</span>
+                        }
+                        else
+                        {
+                            <span>Compra: @ultimaEntrada.CantidadQuintales.ToString("N2") qq | Suma Stock: +@ultimaEntrada.CantidadLibrasSumadas.ToString("N2") lb</span>
+                        }
+                    </div>
+                    <div class="entry-info-line">
+                        Costo Unit.: $@ultimaEntrada.CostoUnitario.ToString("N2") | Gasto Total: RD$ @ultimaEntrada.CostoTotalGasto.ToString("N2")
+                    </div>
+                    <div class="entry-info-line">
+                        Proveedor: @(string.IsNullOrEmpty(ultimaEntrada.Proveedor) ? "N/A" : ultimaEntrada.Proveedor)@(string.IsNullOrEmpty(ultimaEntrada.NumeroFacturaReferencia) ? "" : $"/{ultimaEntrada.NumeroFacturaReferencia}")
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="entry-detail-card">
+                    <div class="entry-title-line">18/07/2024 - Alimento Engorde (Engorde)</div>
+                    <div class="entry-info-line">Compra: 10.00 qq | Suma Stock: +1,000.00 lb</div>
+                    <div class="entry-info-line">Costo Unit.: $3,600.00 | Gasto Total: RD$ 36,000.00</div>
+                    <div class="entry-info-line">Proveedor: Factura/FM1</div>
+                </div>
+            }
+
+            <div class="other-entries-note">
+                Otras entradas - Use buscar y filtros para explorar
+            </div>
+        </div>
+
+        <!-- VISTA DINÁMICA DE RESULTADOS AL BUSCAR O FILTRAR -->
+        <div id="contenedorResultadosBusqueda" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="subheading-section mb-0" id="contadorResultados">Coincidencias</span>
+                <button type="button" id="btnVolverUltima" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 11.5px; color: #0284C7;">
+                    &larr; Volver a Última Entrada
+                </button>
+            </div>
+
+            <div class="d-flex flex-column gap-2" id="listaHistorialScroll" style="max-height: 380px; overflow-y: auto; padding-right: 4px;">
+                @foreach (var mov in historialList)
+                {
+                    var esSanitario = mov.TipoEntrada.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
+                                      mov.NombreProducto.Contains("Sanitario", StringComparison.OrdinalIgnoreCase) ||
+                                      mov.NombreProducto.Contains("Desparasitante", StringComparison.OrdinalIgnoreCase);
+
+                    var mostrarEtapa = !esSanitario && !string.IsNullOrWhiteSpace(mov.EtapaAlimento);
+
+                    <div class="entry-detail-card item-historial"
+                         data-texto="@($"{mov.NombreProducto} {mov.EtapaAlimento} {mov.Proveedor} {mov.NumeroFacturaReferencia} {mov.TipoEntrada} {mov.CostoTotalGasto:N2}".ToLower())"
+                         data-producto="@mov.NombreProducto"
+                         data-etapa="@(mostrarEtapa ? mov.EtapaAlimento! : "")"
+                         data-proveedor="@(mov.Proveedor?.ToLower() ?? "")"
+                         data-fecha="@mov.FechaEntrada.ToString("yyyy-MM-dd")">
+                        <div class="entry-card-header">
+                            <div class="entry-title-line card-title-target">
+                                @mov.FechaEntrada.ToString("dd/MM/yyyy") - @mov.NombreProducto @(mostrarEtapa ? $"({mov.EtapaAlimento})" : "")
+                            </div>
+                            <div class="card-actions-group">
+                                <button type="button" class="btn-card-action btn-action-edit btn-trigger-edit"
+                                        data-id="@mov.Id"
+                                        data-insumoid="@mov.InsumoId"
+                                        data-producto="@mov.NombreProducto"
+                                        data-etapa="@(mov.EtapaAlimento ?? "")"
+                                        data-tipo="@mov.TipoEntrada"
+                                        data-cantidad="@mov.CantidadQuintales"
+                                        data-costo="@mov.CostoUnitario"
+                                        data-proveedor="@(mov.Proveedor ?? "")"
+                                        data-factura="@(mov.NumeroFacturaReferencia ?? "")"
+                                        data-fecha="@mov.FechaEntrada.ToString("yyyy-MM-dd")"
+                                        title="Editar entrada">
+                                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    <span>Editar</span>
+                                </button>
+                                <button type="button" class="btn-card-action btn-action-delete btn-trigger-delete"
+                                        data-id="@mov.Id"
+                                        data-producto="@mov.NombreProducto"
+                                        data-fecha="@mov.FechaEntrada.ToString("dd/MM/yyyy")"
+                                        data-cantidad="@(esSanitario ? $"{mov.CantidadLibrasSumadas:N2} lb" : $"{mov.CantidadQuintales:N2} qq")"
+                                        data-gasto="RD$ @mov.CostoTotalGasto.ToString("N2")"
+                                        data-proveedor="@(string.IsNullOrEmpty(mov.Proveedor) ? "N/A" : mov.Proveedor)@(string.IsNullOrEmpty(mov.NumeroFacturaReferencia) ? "" : $"/{mov.NumeroFacturaReferencia}")"
+                                        title="Anular entrada">
+                                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                    <span>Anular</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="entry-info-line">
+                            @if (esSanitario)
+                            {
+                                <span>Entrada: @mov.CantidadLibrasSumadas.ToString("N2") lb | Suma Stock: +@mov.CantidadLibrasSumadas.ToString("N2") lb</span>
+                            }
+                            else
+                            {
+                                <span>Compra: @mov.CantidadQuintales.ToString("N2") qq | Suma Stock: +@mov.CantidadLibrasSumadas.ToString("N2") lb</span>
+                            }
+                        </div>
+                        <div class="entry-info-line">
+                            Costo Unit.: $@mov.CostoUnitario.ToString("N2") | Gasto Total: RD$ @mov.CostoTotalGasto.ToString("N2")
+                        </div>
+                        <div class="entry-info-line card-prov-target">
+                            Proveedor: @(string.IsNullOrEmpty(mov.Proveedor) ? "N/A" : mov.Proveedor)@(string.IsNullOrEmpty(mov.NumeroFacturaReferencia) ? "" : $"/{mov.NumeroFacturaReferencia}")
+                        </div>
+                    </div>
+                }
+
+                <div id="sinResultadosMsg" class="entry-detail-card text-muted text-center py-4" style="display: none; background-color: #FAFAFA;">
+                    <div style="font-size: 20px; margin-bottom: 4px;">🔍</div>
+                    <div style="font-weight: 600; color: #475569; margin-bottom: 2px;">No se encontraron resultados</div>
+                    <div style="font-size: 11.5px; color: #94A3B8;">Intenta ajustar los filtros o el término de búsqueda</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
 
 <!-- ========================================================= -->
 <!-- MODAL: EDITAR ENTRADA DE ALMACÉN                          -->
@@ -1557,113 +1294,96 @@
     </div>
 </div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        // =========================================================
-        // 1. CÁLCULO DE CONVERSIÓN Y REGLA ESTRICTA DE DESPARASITANTE
-        // =========================================================
-        const selectTipo = document.getElementById("selectTipoEntrada");
-        const selectInsumo = document.getElementById("selectInsumo");
-        const hiddenEtapa = document.getElementById("hiddenEtapaAlimento");
-        const inputQuintales = document.getElementById("inputQuintales");
-        const inputCosto = document.getElementById("inputCostoUnitario");
-        const labelCantidad = document.getElementById("labelCantidad");
-        const labelCosto = document.getElementById("labelCosto");
-        const previewLibras = document.getElementById("previewLibras");
-        const previewGastoTotal = document.getElementById("previewGastoTotal");
 
-        function filtrarProductosPorTipo(tipo) {
-            for (let i = 0; i < selectInsumo.options.length; i++) {
-                const opt = selectInsumo.options[i];
-                if (!opt.value) continue; // Saltear placeholder
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // =========================================================
+            // 1. CÁLCULO DE CONVERSIÓN Y REGLA ESTRICTA DE DESPARASITANTE
+            // =========================================================
+            const selectTipo = document.getElementById("selectTipoEntrada");
+            const selectInsumo = document.getElementById("selectInsumo");
+            const hiddenEtapa = document.getElementById("hiddenEtapaAlimento");
+            const inputQuintales = document.getElementById("inputQuintales");
+            const inputCosto = document.getElementById("inputCostoUnitario");
+            const labelCantidad = document.getElementById("labelCantidad");
+            const labelCosto = document.getElementById("labelCosto");
+            const previewLibras = document.getElementById("previewLibras");
+            const previewGastoTotal = document.getElementById("previewGastoTotal");
 
-                const cat = opt.getAttribute("data-categoria") || "";
-                const nom = opt.text || "";
-                const esSan = cat.includes("Sanitario") || nom.includes("Desparasitante");
-
-                if (!tipo) {
-                    opt.style.display = "block";
-                    opt.disabled = false;
-                } else if (tipo === "Alimento por Quintales") {
-                    opt.style.display = esSan ? "none" : "block";
-                    opt.disabled = esSan;
-                } else if (tipo === "Insumo Sanitario / Desparasitante") {
-                    opt.style.display = esSan ? "block" : "none";
-                    opt.disabled = !esSan;
-                }
-            }
-        }
-
-        function recalcularRegistro() {
-            const cant = parseFloat(inputQuintales.value) || 0;
-            const costo = parseFloat(inputCosto.value) || 0;
-            const opt = selectInsumo.selectedIndex >= 0 ? selectInsumo.options[selectInsumo.selectedIndex] : null;
-            const cat = opt ? (opt.getAttribute("data-categoria") || "") : "";
-            const nom = opt ? (opt.text || "") : "";
-
-            const tipo = selectTipo.value;
-
-            if (!tipo) {
-                labelCantidad.textContent = "Cantidad";
-                labelCosto.textContent = "Costo (RD$)";
-                previewLibras.textContent = "—";
-                previewGastoTotal.textContent = "RD$ 0.00";
-                return;
-            }
-
-            const esSanitario = tipo === "Insumo Sanitario / Desparasitante" ||
-                                cat.includes("Sanitario") ||
-                                nom.includes("Desparasitante");
-
-            const gasto = cant * costo;
-
-            if (esSanitario) {
-                labelCantidad.textContent = "Cantidad (lb)";
-                labelCosto.textContent = "Costo por lb (RD$)";
-                previewLibras.textContent = `${cant.toFixed(2)} lb (Insumo Sanitario)`;
-            } else {
-                const libras = cant * 100;
-                labelCantidad.textContent = "Cantidad (qq)";
-                labelCosto.textContent = "Costo (RD$)";
-                previewLibras.textContent = `${cant.toFixed(2)} qq → ${libras.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} lb`;
-            }
-
-            previewGastoTotal.textContent = `RD$ ${gasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
-
-        // Cambio de Tipo de Entrada manual
-        selectTipo.addEventListener("change", function () {
-            const tipo = this.value;
-            filtrarProductosPorTipo(tipo);
-
-            if (tipo === "Insumo Sanitario / Desparasitante") {
-                // Auto-seleccionar producto sanitario
+            function filtrarProductosPorTipo(tipo) {
                 for (let i = 0; i < selectInsumo.options.length; i++) {
                     const opt = selectInsumo.options[i];
+                    if (!opt.value) continue; // Saltear placeholder
+
                     const cat = opt.getAttribute("data-categoria") || "";
                     const nom = opt.text || "";
-                    if (cat.includes("Sanitario") || nom.includes("Desparasitante")) {
-                        selectInsumo.selectedIndex = i;
-                        hiddenEtapa.value = "";
-                        const costo = opt.getAttribute("data-costo");
-                        if (costo && parseFloat(costo) > 0) {
-                            inputCosto.value = parseFloat(costo).toFixed(2);
-                        }
-                        break;
+                    const esSan = cat.includes("Sanitario") || nom.includes("Desparasitante");
+
+                    if (!tipo) {
+                        opt.style.display = "block";
+                        opt.disabled = false;
+                    } else if (tipo === "Alimento por Quintales") {
+                        opt.style.display = esSan ? "none" : "block";
+                        opt.disabled = esSan;
+                    } else if (tipo === "Insumo Sanitario / Desparasitante") {
+                        opt.style.display = esSan ? "block" : "none";
+                        opt.disabled = !esSan;
                     }
                 }
-            } else if (tipo === "Alimento por Quintales") {
-                // Si actualmente estaba en sanitario o vacío, seleccionar primer alimento o dejar en placeholder
-                const optActual = selectInsumo.selectedIndex >= 0 ? selectInsumo.options[selectInsumo.selectedIndex] : null;
-                const cat = optActual ? (optActual.getAttribute("data-categoria") || "") : "";
-                if (cat.includes("Sanitario") || !selectInsumo.value) {
+            }
+
+            function recalcularRegistro() {
+                const cant = parseFloat(inputQuintales.value) || 0;
+                const costo = parseFloat(inputCosto.value) || 0;
+                const opt = selectInsumo.selectedIndex >= 0 ? selectInsumo.options[selectInsumo.selectedIndex] : null;
+                const cat = opt ? (opt.getAttribute("data-categoria") || "") : "";
+                const nom = opt ? (opt.text || "") : "";
+
+                const tipo = selectTipo.value;
+
+                if (!tipo) {
+                    labelCantidad.textContent = "Cantidad";
+                    labelCosto.textContent = "Costo (RD$)";
+                    previewLibras.textContent = "—";
+                    previewGastoTotal.textContent = "RD$ 0.00";
+                    return;
+                }
+
+                const esSanitario = tipo === "Insumo Sanitario / Desparasitante" ||
+                    cat.includes("Sanitario") ||
+                    nom.includes("Desparasitante");
+
+                const gasto = cant * costo;
+
+                if (esSanitario) {
+                    labelCantidad.textContent = "Cantidad (lb)";
+                    labelCosto.textContent = "Costo por lb (RD$)";
+                    previewLibras.textContent = `${cant.toFixed(2)} lb (Insumo Sanitario)`;
+                } else {
+                    const libras = cant * 100;
+                    labelCantidad.textContent = "Cantidad (qq)";
+                    labelCosto.textContent = "Costo (RD$)";
+                    previewLibras.textContent = `${cant.toFixed(2)} qq → ${libras.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} lb`;
+                }
+
+                previewGastoTotal.textContent = `RD$ ${gasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+
+            // Cambio de Tipo de Entrada manual
+            selectTipo.addEventListener("change", function () {
+                const tipo = this.value;
+                filtrarProductosPorTipo(tipo);
+
+                if (tipo === "Insumo Sanitario / Desparasitante") {
+                    // Auto-seleccionar producto sanitario
                     for (let i = 0; i < selectInsumo.options.length; i++) {
                         const opt = selectInsumo.options[i];
-                        if (!opt.value) continue;
-                        const catOpt = opt.getAttribute("data-categoria") || "";
-                        if (!catOpt.includes("Sanitario")) {
+                        const cat = opt.getAttribute("data-categoria") || "";
+                        const nom = opt.text || "";
+                        if (cat.includes("Sanitario") || nom.includes("Desparasitante")) {
                             selectInsumo.selectedIndex = i;
-                            hiddenEtapa.value = opt.getAttribute("data-etapa") || "Engorde";
+                            hiddenEtapa.value = "";
                             const costo = opt.getAttribute("data-costo");
                             if (costo && parseFloat(costo) > 0) {
                                 inputCosto.value = parseFloat(costo).toFixed(2);
@@ -1671,609 +1391,626 @@
                             break;
                         }
                     }
+                } else if (tipo === "Alimento por Quintales") {
+                    // Si actualmente estaba en sanitario o vacío, seleccionar primer alimento o dejar en placeholder
+                    const optActual = selectInsumo.selectedIndex >= 0 ? selectInsumo.options[selectInsumo.selectedIndex] : null;
+                    const cat = optActual ? (optActual.getAttribute("data-categoria") || "") : "";
+                    if (cat.includes("Sanitario") || !selectInsumo.value) {
+                        for (let i = 0; i < selectInsumo.options.length; i++) {
+                            const opt = selectInsumo.options[i];
+                            if (!opt.value) continue;
+                            const catOpt = opt.getAttribute("data-categoria") || "";
+                            if (!catOpt.includes("Sanitario")) {
+                                selectInsumo.selectedIndex = i;
+                                hiddenEtapa.value = opt.getAttribute("data-etapa") || "Engorde";
+                                const costo = opt.getAttribute("data-costo");
+                                if (costo && parseFloat(costo) > 0) {
+                                    inputCosto.value = parseFloat(costo).toFixed(2);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    selectInsumo.selectedIndex = 0;
+                    hiddenEtapa.value = "";
                 }
-            } else {
-                selectInsumo.selectedIndex = 0;
-                hiddenEtapa.value = "";
-            }
 
-            recalcularRegistro();
-        });
-
-        // Cambio de Producto en el formulario de Registro
-        selectInsumo.addEventListener("change", function () {
-            const opt = this.options[this.selectedIndex];
-            if (!opt || !opt.value) {
-                hiddenEtapa.value = "";
                 recalcularRegistro();
-                return;
-            }
-
-            const categoria = opt.getAttribute("data-categoria") || "";
-            const etapa = opt.getAttribute("data-etapa") || "";
-            const costo = opt.getAttribute("data-costo") || "";
-            const nombre = opt.text || "";
-
-            const esSanitario = categoria.includes("Sanitario") ||
-                                categoria.includes("Desparasitante") ||
-                                nombre.includes("Desparasitante") ||
-                                nombre.includes("Sanitario");
-
-            if (esSanitario) {
-                selectTipo.value = "Insumo Sanitario / Desparasitante";
-                hiddenEtapa.value = ""; // NUNCA asignar etapa a insumos sanitarios
-            } else {
-                selectTipo.value = "Alimento por Quintales";
-                hiddenEtapa.value = etapa || "Engorde";
-            }
-
-            filtrarProductosPorTipo(selectTipo.value);
-
-            if (costo && parseFloat(costo) > 0) {
-                inputCosto.value = parseFloat(costo).toFixed(2);
-            }
-
-            recalcularRegistro();
-        });
-
-        inputQuintales.addEventListener("input", recalcularRegistro);
-        inputCosto.addEventListener("input", recalcularRegistro);
-
-        // Al cargar la página NO preseleccionar nada en tipo de entrada
-        selectTipo.value = "";
-        selectInsumo.value = "";
-        hiddenEtapa.value = "";
-        recalcularRegistro();
-
-        // =========================================================
-        // 2. SISTEMA AVANZADO DE BÚSQUEDA Y FILTRADO (1000+ ITEMS)
-        // =========================================================
-        const state = {
-            searchQuery: "",
-            producto: "",
-            etapa: "",
-            proveedor: "",
-            fechaTipo: "",
-            fechaValor: "",
-            forceShowAll: false
-        };
-
-        const inputBuscar = document.getElementById("inputBuscarHistorial");
-        const btnClearSearch = document.getElementById("btnClearSearch");
-
-        const btnFiltroProducto = document.getElementById("btnFiltroProducto");
-        const textFiltroProducto = document.getElementById("textFiltroProducto");
-        const menuFiltroProducto = document.getElementById("menuFiltroProducto");
-        const inputBuscarProductoInterno = document.getElementById("inputBuscarProductoInterno");
-        const noProductosMsg = document.getElementById("noProductosMsg");
-
-        const btnFiltroEtapa = document.getElementById("btnFiltroEtapa");
-        const textFiltroEtapa = document.getElementById("textFiltroEtapa");
-        const menuFiltroEtapa = document.getElementById("menuFiltroEtapa");
-
-        const btnFiltroProveedor = document.getElementById("btnFiltroProveedor");
-        const textFiltroProveedor = document.getElementById("textFiltroProveedor");
-        const menuFiltroProveedor = document.getElementById("menuFiltroProveedor");
-        const inputBuscarProveedorInterno = document.getElementById("inputBuscarProveedorInterno");
-        const noProveedoresMsg = document.getElementById("noProveedoresMsg");
-
-        const btnFiltroFecha = document.getElementById("btnFiltroFecha");
-        const textFiltroFecha = document.getElementById("textFiltroFecha");
-        const menuFiltroFecha = document.getElementById("menuFiltroFecha");
-        const inputFechaEspecifica = document.getElementById("inputFechaEspecifica");
-
-        const activeChipsContainer = document.getElementById("activeChipsContainer");
-        const chipsList = document.getElementById("chipsList");
-        const btnClearAllFilters = document.getElementById("btnClearAllFilters");
-
-        const vistaUltima = document.getElementById("contenedorUltimaEntrada");
-        const vistaResultados = document.getElementById("contenedorResultadosBusqueda");
-        const contadorResultados = document.getElementById("contadorResultados");
-        const sinResultadosMsg = document.getElementById("sinResultadosMsg");
-        const btnVolverUltima = document.getElementById("btnVolverUltima");
-        const btnVerTodoDirecto = document.getElementById("btnVerTodoDirecto");
-        const itemsHistorial = document.querySelectorAll(".item-historial");
-
-        // Control de apertura/cierre de menús flotantes
-        const todosLosMenus = [
-            { btn: btnFiltroProducto, menu: menuFiltroProducto, autoFocus: inputBuscarProductoInterno },
-            { btn: btnFiltroEtapa, menu: menuFiltroEtapa, autoFocus: null },
-            { btn: btnFiltroProveedor, menu: menuFiltroProveedor, autoFocus: inputBuscarProveedorInterno },
-            { btn: btnFiltroFecha, menu: menuFiltroFecha, autoFocus: null }
-        ];
-
-        function cerrarTodosLosMenus() {
-            todosLosMenus.forEach(pair => {
-                pair.menu.classList.remove("show");
-                pair.btn.classList.remove("menu-open");
             });
-        }
 
-        todosLosMenus.forEach(pair => {
-            pair.btn.addEventListener("click", function (e) {
-                e.stopPropagation();
-                const estaAbierto = pair.menu.classList.contains("show");
-                cerrarTodosLosMenus();
-                if (!estaAbierto) {
-                    pair.menu.classList.add("show");
-                    pair.btn.classList.add("menu-open");
-                    if (pair.autoFocus) {
-                        setTimeout(() => pair.autoFocus.focus(), 50);
-                    }
+            // Cambio de Producto en el formulario de Registro
+            selectInsumo.addEventListener("change", function () {
+                const opt = this.options[this.selectedIndex];
+                if (!opt || !opt.value) {
+                    hiddenEtapa.value = "";
+                    recalcularRegistro();
+                    return;
                 }
+
+                const categoria = opt.getAttribute("data-categoria") || "";
+                const etapa = opt.getAttribute("data-etapa") || "";
+                const costo = opt.getAttribute("data-costo") || "";
+                const nombre = opt.text || "";
+
+                const esSanitario = categoria.includes("Sanitario") ||
+                    categoria.includes("Desparasitante") ||
+                    nombre.includes("Desparasitante") ||
+                    nombre.includes("Sanitario");
+
+                if (esSanitario) {
+                    selectTipo.value = "Insumo Sanitario / Desparasitante";
+                    hiddenEtapa.value = ""; // NUNCA asignar etapa a insumos sanitarios
+                } else {
+                    selectTipo.value = "Alimento por Quintales";
+                    hiddenEtapa.value = etapa || "Engorde";
+                }
+
+                filtrarProductosPorTipo(selectTipo.value);
+
+                if (costo && parseFloat(costo) > 0) {
+                    inputCosto.value = parseFloat(costo).toFixed(2);
+                }
+
+                recalcularRegistro();
             });
 
-            pair.menu.addEventListener("click", function (e) {
-                e.stopPropagation();
-            });
-        });
+            inputQuintales.addEventListener("input", recalcularRegistro);
+            inputCosto.addEventListener("input", recalcularRegistro);
 
-        document.addEventListener("click", cerrarTodosLosMenus);
+            // Al cargar la página NO preseleccionar nada en tipo de entrada
+            selectTipo.value = "";
+            selectInsumo.value = "";
+            hiddenEtapa.value = "";
+            recalcularRegistro();
 
-        // Búsqueda interna en proveedor
-        if (inputBuscarProveedorInterno) {
-            inputBuscarProveedorInterno.addEventListener("input", function () {
-                const term = this.value.trim().toLowerCase();
-                let matches = 0;
-                menuFiltroProveedor.querySelectorAll(".option-item-proveedor").forEach(opt => {
-                    const val = opt.getAttribute("data-value") || "";
-                    if (!term || val.toLowerCase().includes(term)) {
-                        opt.style.display = "flex";
-                        matches++;
-                    } else {
-                        opt.style.display = "none";
+            // =========================================================
+            // 2. SISTEMA AVANZADO DE BÚSQUEDA Y FILTRADO (1000+ ITEMS)
+            // =========================================================
+            const state = {
+                searchQuery: "",
+                producto: "",
+                etapa: "",
+                proveedor: "",
+                fechaTipo: "",
+                fechaValor: "",
+                forceShowAll: false
+            };
+
+            const inputBuscar = document.getElementById("inputBuscarHistorial");
+            const btnClearSearch = document.getElementById("btnClearSearch");
+
+            const btnFiltroProducto = document.getElementById("btnFiltroProducto");
+            const textFiltroProducto = document.getElementById("textFiltroProducto");
+            const menuFiltroProducto = document.getElementById("menuFiltroProducto");
+            const inputBuscarProductoInterno = document.getElementById("inputBuscarProductoInterno");
+            const noProductosMsg = document.getElementById("noProductosMsg");
+
+            const btnFiltroEtapa = document.getElementById("btnFiltroEtapa");
+            const textFiltroEtapa = document.getElementById("textFiltroEtapa");
+            const menuFiltroEtapa = document.getElementById("menuFiltroEtapa");
+
+            const btnFiltroProveedor = document.getElementById("btnFiltroProveedor");
+            const textFiltroProveedor = document.getElementById("textFiltroProveedor");
+            const menuFiltroProveedor = document.getElementById("menuFiltroProveedor");
+            const inputBuscarProveedorInterno = document.getElementById("inputBuscarProveedorInterno");
+            const noProveedoresMsg = document.getElementById("noProveedoresMsg");
+
+            const btnFiltroFecha = document.getElementById("btnFiltroFecha");
+            const textFiltroFecha = document.getElementById("textFiltroFecha");
+            const menuFiltroFecha = document.getElementById("menuFiltroFecha");
+            const inputFechaEspecifica = document.getElementById("inputFechaEspecifica");
+
+            const activeChipsContainer = document.getElementById("activeChipsContainer");
+            const chipsList = document.getElementById("chipsList");
+            const btnClearAllFilters = document.getElementById("btnClearAllFilters");
+
+            const vistaUltima = document.getElementById("contenedorUltimaEntrada");
+            const vistaResultados = document.getElementById("contenedorResultadosBusqueda");
+            const contadorResultados = document.getElementById("contadorResultados");
+            const sinResultadosMsg = document.getElementById("sinResultadosMsg");
+            const btnVolverUltima = document.getElementById("btnVolverUltima");
+            const btnVerTodoDirecto = document.getElementById("btnVerTodoDirecto");
+            const itemsHistorial = document.querySelectorAll(".item-historial");
+
+            // Control de apertura/cierre de menús flotantes
+            const todosLosMenus = [
+                { btn: btnFiltroProducto, menu: menuFiltroProducto, autoFocus: inputBuscarProductoInterno },
+                { btn: btnFiltroEtapa, menu: menuFiltroEtapa, autoFocus: null },
+                { btn: btnFiltroProveedor, menu: menuFiltroProveedor, autoFocus: inputBuscarProveedorInterno },
+                { btn: btnFiltroFecha, menu: menuFiltroFecha, autoFocus: null }
+            ];
+
+            function cerrarTodosLosMenus() {
+                todosLosMenus.forEach(pair => {
+                    pair.menu.classList.remove("show");
+                    pair.btn.classList.remove("menu-open");
+                });
+            }
+
+            todosLosMenus.forEach(pair => {
+                pair.btn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    const estaAbierto = pair.menu.classList.contains("show");
+                    cerrarTodosLosMenus();
+                    if (!estaAbierto) {
+                        pair.menu.classList.add("show");
+                        pair.btn.classList.add("menu-open");
+                        if (pair.autoFocus) {
+                            setTimeout(() => pair.autoFocus.focus(), 50);
+                        }
                     }
                 });
-                noProveedoresMsg.style.display = matches === 0 ? "block" : "none";
-            });
-        }
 
-        // Búsqueda interna en producto
-        if (inputBuscarProductoInterno) {
-            inputBuscarProductoInterno.addEventListener("input", function () {
-                const term = this.value.trim().toLowerCase();
-                let matches = 0;
-                menuFiltroProducto.querySelectorAll(".option-item-producto").forEach(opt => {
-                    const val = opt.getAttribute("data-value") || "";
-                    if (!term || val.toLowerCase().includes(term)) {
-                        opt.style.display = "flex";
-                        matches++;
-                    } else {
-                        opt.style.display = "none";
-                    }
+                pair.menu.addEventListener("click", function (e) {
+                    e.stopPropagation();
                 });
-                noProductosMsg.style.display = matches === 0 ? "block" : "none";
             });
-        }
 
-        function setupMenuOptions(menuEl, onSelect) {
-            menuEl.querySelectorAll(".menu-option").forEach(opt => {
-                opt.addEventListener("click", function () {
-                    menuEl.querySelectorAll(".menu-option").forEach(o => o.classList.remove("selected"));
-                    this.classList.add("selected");
-                    const val = this.getAttribute("data-value") || "";
-                    const text = this.textContent.trim();
-                    onSelect(val, text);
+            document.addEventListener("click", cerrarTodosLosMenus);
+
+            // Búsqueda interna en proveedor
+            if (inputBuscarProveedorInterno) {
+                inputBuscarProveedorInterno.addEventListener("input", function () {
+                    const term = this.value.trim().toLowerCase();
+                    let matches = 0;
+                    menuFiltroProveedor.querySelectorAll(".option-item-proveedor").forEach(opt => {
+                        const val = opt.getAttribute("data-value") || "";
+                        if (!term || val.toLowerCase().includes(term)) {
+                            opt.style.display = "flex";
+                            matches++;
+                        } else {
+                            opt.style.display = "none";
+                        }
+                    });
+                    noProveedoresMsg.style.display = matches === 0 ? "block" : "none";
+                });
+            }
+
+            // Búsqueda interna en producto
+            if (inputBuscarProductoInterno) {
+                inputBuscarProductoInterno.addEventListener("input", function () {
+                    const term = this.value.trim().toLowerCase();
+                    let matches = 0;
+                    menuFiltroProducto.querySelectorAll(".option-item-producto").forEach(opt => {
+                        const val = opt.getAttribute("data-value") || "";
+                        if (!term || val.toLowerCase().includes(term)) {
+                            opt.style.display = "flex";
+                            matches++;
+                        } else {
+                            opt.style.display = "none";
+                        }
+                    });
+                    noProductosMsg.style.display = matches === 0 ? "block" : "none";
+                });
+            }
+
+            function setupMenuOptions(menuEl, onSelect) {
+                menuEl.querySelectorAll(".menu-option").forEach(opt => {
+                    opt.addEventListener("click", function () {
+                        menuEl.querySelectorAll(".menu-option").forEach(o => o.classList.remove("selected"));
+                        this.classList.add("selected");
+                        const val = this.getAttribute("data-value") || "";
+                        const text = this.textContent.trim();
+                        onSelect(val, text);
+                        cerrarTodosLosMenus();
+                        aplicarFiltros();
+                    });
+                });
+            }
+
+            setupMenuOptions(menuFiltroProducto, (val, text) => {
+                state.producto = val;
+                textFiltroProducto.textContent = val ? `Prod: ${val.split(' ')[0]}` : "Producto";
+                btnFiltroProducto.classList.toggle("is-active", !!val);
+            });
+
+            setupMenuOptions(menuFiltroEtapa, (val, text) => {
+                state.etapa = val;
+                textFiltroEtapa.textContent = val ? `Etapa: ${val}` : "Etapa";
+                btnFiltroEtapa.classList.toggle("is-active", !!val);
+            });
+
+            setupMenuOptions(menuFiltroProveedor, (val, text) => {
+                state.proveedor = val;
+                textFiltroProveedor.textContent = val ? `Prov: ${val.substring(0, 10)}${val.length > 10 ? '..' : ''}` : "Proveedor";
+                btnFiltroProveedor.classList.toggle("is-active", !!val);
+            });
+
+            setupMenuOptions(menuFiltroFecha, (val, text) => {
+                state.fechaTipo = val;
+                state.fechaValor = "";
+                inputFechaEspecifica.value = "";
+                textFiltroFecha.textContent = val ? text : "Fecha";
+                btnFiltroFecha.classList.toggle("is-active", !!val);
+            });
+
+            inputFechaEspecifica.addEventListener("change", function () {
+                const val = this.value;
+                if (val) {
+                    state.fechaTipo = "custom";
+                    state.fechaValor = val;
+                    textFiltroFecha.textContent = `Fecha: ${val}`;
+                    btnFiltroFecha.classList.add("is-active");
                     cerrarTodosLosMenus();
                     aplicarFiltros();
-                });
+                }
             });
-        }
 
-        setupMenuOptions(menuFiltroProducto, (val, text) => {
-            state.producto = val;
-            textFiltroProducto.textContent = val ? `Prod: ${val.split(' ')[0]}` : "Producto";
-            btnFiltroProducto.classList.toggle("is-active", !!val);
-        });
-
-        setupMenuOptions(menuFiltroEtapa, (val, text) => {
-            state.etapa = val;
-            textFiltroEtapa.textContent = val ? `Etapa: ${val}` : "Etapa";
-            btnFiltroEtapa.classList.toggle("is-active", !!val);
-        });
-
-        setupMenuOptions(menuFiltroProveedor, (val, text) => {
-            state.proveedor = val;
-            textFiltroProveedor.textContent = val ? `Prov: ${val.substring(0, 10)}${val.length > 10 ? '..' : ''}` : "Proveedor";
-            btnFiltroProveedor.classList.toggle("is-active", !!val);
-        });
-
-        setupMenuOptions(menuFiltroFecha, (val, text) => {
-            state.fechaTipo = val;
-            state.fechaValor = "";
-            inputFechaEspecifica.value = "";
-            textFiltroFecha.textContent = val ? text : "Fecha";
-            btnFiltroFecha.classList.toggle("is-active", !!val);
-        });
-
-        inputFechaEspecifica.addEventListener("change", function () {
-            const val = this.value;
-            if (val) {
-                state.fechaTipo = "custom";
-                state.fechaValor = val;
-                textFiltroFecha.textContent = `Fecha: ${val}`;
-                btnFiltroFecha.classList.add("is-active");
-                cerrarTodosLosMenus();
-                aplicarFiltros();
-            }
-        });
-
-        inputBuscar.addEventListener("input", function () {
-            state.searchQuery = this.value.trim().toLowerCase();
-            btnClearSearch.style.display = state.searchQuery ? "block" : "none";
-            aplicarFiltros();
-        });
-
-        btnClearSearch.addEventListener("click", function () {
-            inputBuscar.value = "";
-            state.searchQuery = "";
-            btnClearSearch.style.display = "none";
-            aplicarFiltros();
-        });
-
-        if (btnVerTodoDirecto) {
-            btnVerTodoDirecto.addEventListener("click", function () {
-                state.forceShowAll = true;
+            inputBuscar.addEventListener("input", function () {
+                state.searchQuery = this.value.trim().toLowerCase();
+                btnClearSearch.style.display = state.searchQuery ? "block" : "none";
                 aplicarFiltros();
             });
-        }
 
-        btnVolverUltima.addEventListener("click", limpiarTodo);
-        btnClearAllFilters.addEventListener("click", limpiarTodo);
-
-        function limpiarTodo() {
-            state.searchQuery = "";
-            state.producto = "";
-            state.etapa = "";
-            state.proveedor = "";
-            state.fechaTipo = "";
-            state.fechaValor = "";
-            state.forceShowAll = false;
-
-            inputBuscar.value = "";
-            btnClearSearch.style.display = "none";
-
-            textFiltroProducto.textContent = "Producto";
-            btnFiltroProducto.classList.remove("is-active");
-
-            textFiltroEtapa.textContent = "Etapa";
-            btnFiltroEtapa.classList.remove("is-active");
-
-            textFiltroProveedor.textContent = "Proveedor";
-            btnFiltroProveedor.classList.remove("is-active");
-
-            textFiltroFecha.textContent = "Fecha";
-            btnFiltroFecha.classList.remove("is-active");
-            inputFechaEspecifica.value = "";
-
-            if (inputBuscarProveedorInterno) inputBuscarProveedorInterno.value = "";
-            if (inputBuscarProductoInterno) inputBuscarProductoInterno.value = "";
-
-            document.querySelectorAll(".option-item-proveedor").forEach(o => o.style.display = "flex");
-            document.querySelectorAll(".option-item-producto").forEach(o => o.style.display = "flex");
-            if (noProveedoresMsg) noProveedoresMsg.style.display = "none";
-            if (noProductosMsg) noProductosMsg.style.display = "none";
-
-            document.querySelectorAll(".filter-dropdown-menu").forEach(menu => {
-                menu.querySelectorAll(".menu-option").forEach((opt, idx) => {
-                    opt.classList.toggle("selected", idx === 0);
-                });
-            });
-
-            aplicarFiltros();
-        }
-
-        function actualizarChips() {
-            chipsList.innerHTML = "";
-            const chips = [];
-
-            if (state.searchQuery) chips.push({ label: `"${state.searchQuery}"`, key: 'search' });
-            if (state.producto) chips.push({ label: `Producto: ${state.producto}`, key: 'producto' });
-            if (state.etapa) chips.push({ label: `Etapa: ${state.etapa}`, key: 'etapa' });
-            if (state.proveedor) chips.push({ label: `Proveedor: ${state.proveedor}`, key: 'proveedor' });
-            if (state.fechaTipo) {
-                const labelFecha = state.fechaTipo === 'custom' ? state.fechaValor : textFiltroFecha.textContent;
-                chips.push({ label: `Fecha: ${labelFecha}`, key: 'fecha' });
-            }
-
-            if (chips.length > 0) {
-                activeChipsContainer.style.display = "flex";
-                chips.forEach(c => {
-                    const chipEl = document.createElement("div");
-                    chipEl.className = "filter-chip";
-                    chipEl.innerHTML = `<span>${c.label}</span><button type="button" title="Quitar filtro">&times;</button>`;
-                    chipEl.querySelector("button").addEventListener("click", () => removerFiltroIndividual(c.key));
-                    chipsList.appendChild(chipEl);
-                });
-            } else {
-                activeChipsContainer.style.display = "none";
-            }
-        }
-
-        function removerFiltroIndividual(key) {
-            if (key === 'search') {
-                state.searchQuery = "";
+            btnClearSearch.addEventListener("click", function () {
                 inputBuscar.value = "";
+                state.searchQuery = "";
                 btnClearSearch.style.display = "none";
-            } else if (key === 'producto') {
+                aplicarFiltros();
+            });
+
+            if (btnVerTodoDirecto) {
+                btnVerTodoDirecto.addEventListener("click", function () {
+                    state.forceShowAll = true;
+                    aplicarFiltros();
+                });
+            }
+
+            btnVolverUltima.addEventListener("click", limpiarTodo);
+            btnClearAllFilters.addEventListener("click", limpiarTodo);
+
+            function limpiarTodo() {
+                state.searchQuery = "";
                 state.producto = "";
-                textFiltroProducto.textContent = "Producto";
-                btnFiltroProducto.classList.remove("is-active");
-            } else if (key === 'etapa') {
                 state.etapa = "";
-                textFiltroEtapa.textContent = "Etapa";
-                btnFiltroEtapa.classList.remove("is-active");
-            } else if (key === 'proveedor') {
                 state.proveedor = "";
-                textFiltroProveedor.textContent = "Proveedor";
-                btnFiltroProveedor.classList.remove("is-active");
-            } else if (key === 'fecha') {
                 state.fechaTipo = "";
                 state.fechaValor = "";
+                state.forceShowAll = false;
+
+                inputBuscar.value = "";
+                btnClearSearch.style.display = "none";
+
+                textFiltroProducto.textContent = "Producto";
+                btnFiltroProducto.classList.remove("is-active");
+
+                textFiltroEtapa.textContent = "Etapa";
+                btnFiltroEtapa.classList.remove("is-active");
+
+                textFiltroProveedor.textContent = "Proveedor";
+                btnFiltroProveedor.classList.remove("is-active");
+
                 textFiltroFecha.textContent = "Fecha";
                 btnFiltroFecha.classList.remove("is-active");
                 inputFechaEspecifica.value = "";
-            }
-            aplicarFiltros();
-        }
 
-        function aplicarFiltros() {
-            actualizarChips();
+                if (inputBuscarProveedorInterno) inputBuscarProveedorInterno.value = "";
+                if (inputBuscarProductoInterno) inputBuscarProductoInterno.value = "";
 
-            const hayFiltroActivo = state.searchQuery !== "" ||
-                                    state.producto !== "" ||
-                                    state.etapa !== "" ||
-                                    state.proveedor !== "" ||
-                                    state.fechaTipo !== "" ||
-                                    state.forceShowAll;
+                document.querySelectorAll(".option-item-proveedor").forEach(o => o.style.display = "flex");
+                document.querySelectorAll(".option-item-producto").forEach(o => o.style.display = "flex");
+                if (noProveedoresMsg) noProveedoresMsg.style.display = "none";
+                if (noProductosMsg) noProductosMsg.style.display = "none";
 
-            if (!hayFiltroActivo) {
-                vistaUltima.style.display = "block";
-                vistaResultados.style.display = "none";
-                return;
+                document.querySelectorAll(".filter-dropdown-menu").forEach(menu => {
+                    menu.querySelectorAll(".menu-option").forEach((opt, idx) => {
+                        opt.classList.toggle("selected", idx === 0);
+                    });
+                });
+
+                aplicarFiltros();
             }
 
-            vistaUltima.style.display = "none";
-            vistaResultados.style.display = "block";
+            function actualizarChips() {
+                chipsList.innerHTML = "";
+                const chips = [];
 
-            const ahora = new Date();
-            const hoyStr = ahora.toISOString().split("T")[0];
-
-            let visibles = 0;
-            itemsHistorial.forEach(item => {
-                const itemTexto = item.getAttribute("data-texto") || "";
-                const itemProd = item.getAttribute("data-producto") || "";
-                const itemEtapa = item.getAttribute("data-etapa") || "";
-                const itemProv = item.getAttribute("data-proveedor") || "";
-                const itemFecha = item.getAttribute("data-fecha") || "";
-
-                const coincideTexto = !state.searchQuery || itemTexto.includes(state.searchQuery);
-                const coincideProd = !state.producto || itemProd === state.producto;
-                const coincideEtapa = !state.etapa || itemEtapa.toLowerCase() === state.etapa.toLowerCase();
-                const coincideProv = !state.proveedor || itemProv.includes(state.proveedor.toLowerCase());
-
-                let coincideFecha = true;
-                if (state.fechaTipo === "today") {
-                    coincideFecha = itemFecha === hoyStr;
-                } else if (state.fechaTipo === "7days") {
-                    const fechaItem = new Date(itemFecha);
-                    const diffDias = (ahora - fechaItem) / (1000 * 60 * 60 * 24);
-                    coincideFecha = diffDias >= 0 && diffDias <= 7;
-                } else if (state.fechaTipo === "month") {
-                    const mesItem = itemFecha.substring(0, 7);
-                    const mesActual = hoyStr.substring(0, 7);
-                    coincideFecha = mesItem === mesActual;
-                } else if (state.fechaTipo === "custom" && state.fechaValor) {
-                    coincideFecha = itemFecha === state.fechaValor;
+                if (state.searchQuery) chips.push({ label: `"${state.searchQuery}"`, key: 'search' });
+                if (state.producto) chips.push({ label: `Producto: ${state.producto}`, key: 'producto' });
+                if (state.etapa) chips.push({ label: `Etapa: ${state.etapa}`, key: 'etapa' });
+                if (state.proveedor) chips.push({ label: `Proveedor: ${state.proveedor}`, key: 'proveedor' });
+                if (state.fechaTipo) {
+                    const labelFecha = state.fechaTipo === 'custom' ? state.fechaValor : textFiltroFecha.textContent;
+                    chips.push({ label: `Fecha: ${labelFecha}`, key: 'fecha' });
                 }
 
-                if (coincideTexto && coincideProd && coincideEtapa && coincideProv && coincideFecha) {
-                    item.style.display = "block";
-                    visibles++;
+                if (chips.length > 0) {
+                    activeChipsContainer.style.display = "flex";
+                    chips.forEach(c => {
+                        const chipEl = document.createElement("div");
+                        chipEl.className = "filter-chip";
+                        chipEl.innerHTML = `<span>${c.label}</span><button type="button" title="Quitar filtro">&times;</button>`;
+                        chipEl.querySelector("button").addEventListener("click", () => removerFiltroIndividual(c.key));
+                        chipsList.appendChild(chipEl);
+                    });
                 } else {
-                    item.style.display = "none";
+                    activeChipsContainer.style.display = "none";
                 }
+            }
+
+            function removerFiltroIndividual(key) {
+                if (key === 'search') {
+                    state.searchQuery = "";
+                    inputBuscar.value = "";
+                    btnClearSearch.style.display = "none";
+                } else if (key === 'producto') {
+                    state.producto = "";
+                    textFiltroProducto.textContent = "Producto";
+                    btnFiltroProducto.classList.remove("is-active");
+                } else if (key === 'etapa') {
+                    state.etapa = "";
+                    textFiltroEtapa.textContent = "Etapa";
+                    btnFiltroEtapa.classList.remove("is-active");
+                } else if (key === 'proveedor') {
+                    state.proveedor = "";
+                    textFiltroProveedor.textContent = "Proveedor";
+                    btnFiltroProveedor.classList.remove("is-active");
+                } else if (key === 'fecha') {
+                    state.fechaTipo = "";
+                    state.fechaValor = "";
+                    textFiltroFecha.textContent = "Fecha";
+                    btnFiltroFecha.classList.remove("is-active");
+                    inputFechaEspecifica.value = "";
+                }
+                aplicarFiltros();
+            }
+
+            function aplicarFiltros() {
+                actualizarChips();
+
+                const hayFiltroActivo = state.searchQuery !== "" ||
+                    state.producto !== "" ||
+                    state.etapa !== "" ||
+                    state.proveedor !== "" ||
+                    state.fechaTipo !== "" ||
+                    state.forceShowAll;
+
+                if (!hayFiltroActivo) {
+                    vistaUltima.style.display = "block";
+                    vistaResultados.style.display = "none";
+                    return;
+                }
+
+                vistaUltima.style.display = "none";
+                vistaResultados.style.display = "block";
+
+                const ahora = new Date();
+                const hoyStr = ahora.toISOString().split("T")[0];
+
+                let visibles = 0;
+                itemsHistorial.forEach(item => {
+                    const itemTexto = item.getAttribute("data-texto") || "";
+                    const itemProd = item.getAttribute("data-producto") || "";
+                    const itemEtapa = item.getAttribute("data-etapa") || "";
+                    const itemProv = item.getAttribute("data-proveedor") || "";
+                    const itemFecha = item.getAttribute("data-fecha") || "";
+
+                    const coincideTexto = !state.searchQuery || itemTexto.includes(state.searchQuery);
+                    const coincideProd = !state.producto || itemProd === state.producto;
+                    const coincideEtapa = !state.etapa || itemEtapa.toLowerCase() === state.etapa.toLowerCase();
+                    const coincideProv = !state.proveedor || itemProv.includes(state.proveedor.toLowerCase());
+
+                    let coincideFecha = true;
+                    if (state.fechaTipo === "today") {
+                        coincideFecha = itemFecha === hoyStr;
+                    } else if (state.fechaTipo === "7days") {
+                        const fechaItem = new Date(itemFecha);
+                        const diffDias = (ahora - fechaItem) / (1000 * 60 * 60 * 24);
+                        coincideFecha = diffDias >= 0 && diffDias <= 7;
+                    } else if (state.fechaTipo === "month") {
+                        const mesItem = itemFecha.substring(0, 7);
+                        const mesActual = hoyStr.substring(0, 7);
+                        coincideFecha = mesItem === mesActual;
+                    } else if (state.fechaTipo === "custom" && state.fechaValor) {
+                        coincideFecha = itemFecha === state.fechaValor;
+                    }
+
+                    if (coincideTexto && coincideProd && coincideEtapa && coincideProv && coincideFecha) {
+                        item.style.display = "block";
+                        visibles++;
+                    } else {
+                        item.style.display = "none";
+                    }
+                });
+
+                contadorResultados.textContent = `${visibles} resultado${visibles === 1 ? '' : 's'} encontrado${visibles === 1 ? '' : 's'}`;
+                sinResultadosMsg.style.display = visibles === 0 ? "block" : "none";
+            }
+
+            // =========================================================
+            // 3. CONTROL DE MODALES PARA CRUD (EDITAR Y ANULAR)
+            // =========================================================
+            const modalEditBackdrop = document.getElementById("modalEditarBackdrop");
+            const btnCerrarModalEdit = document.getElementById("btnCerrarModalEdit");
+            const btnCancelarModalEdit = document.getElementById("btnCancelarModalEdit");
+
+            const editModalId = document.getElementById("editModalId");
+            const editModalTipo = document.getElementById("editModalTipo");
+            const editModalInsumo = document.getElementById("editModalInsumo");
+            const editModalEtapa = document.getElementById("editModalEtapa");
+            const editModalFecha = document.getElementById("editModalFecha");
+            const editModalCantidad = document.getElementById("editModalCantidad");
+            const editModalCosto = document.getElementById("editModalCosto");
+            const editModalProveedor = document.getElementById("editModalProveedor");
+            const editModalFactura = document.getElementById("editModalFactura");
+            const editModalLabelCantidad = document.getElementById("editModalLabelCantidad");
+            const editModalLabelCosto = document.getElementById("editModalLabelCosto");
+            const editModalPreviewLibras = document.getElementById("editModalPreviewLibras");
+            const editModalPreviewGasto = document.getElementById("editModalPreviewGasto");
+
+            function recalcularModal() {
+                const cant = parseFloat(editModalCantidad.value) || 0;
+                const costo = parseFloat(editModalCosto.value) || 0;
+                const opt = editModalInsumo.options[editModalInsumo.selectedIndex];
+                const cat = opt ? (opt.getAttribute("data-categoria") || "") : "";
+                const nom = opt ? (opt.text || "") : "";
+
+                const esSanitario = editModalTipo.value === "Insumo Sanitario / Desparasitante" ||
+                    cat.includes("Sanitario") ||
+                    nom.includes("Desparasitante");
+
+                const gasto = cant * costo;
+
+                if (esSanitario) {
+                    editModalLabelCantidad.textContent = "Cantidad (lb)";
+                    editModalLabelCosto.textContent = "Costo por lb (RD$)";
+                    editModalPreviewLibras.textContent = `${cant.toFixed(2)} lb (Insumo Sanitario)`;
+                } else {
+                    const libras = cant * 100;
+                    editModalLabelCantidad.textContent = "Cantidad (qq)";
+                    editModalLabelCosto.textContent = "Costo Unitario (RD$)";
+                    editModalPreviewLibras.textContent = `${cant.toFixed(2)} qq → ${libras.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} lb`;
+                }
+
+                editModalPreviewGasto.textContent = `RD$ ${gasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+
+            editModalInsumo.addEventListener("change", function () {
+                const opt = this.options[this.selectedIndex];
+                if (!opt) return;
+
+                const cat = opt.getAttribute("data-categoria") || "";
+                const etapa = opt.getAttribute("data-etapa") || "";
+                const nom = opt.text || "";
+
+                const esSan = cat.includes("Sanitario") || nom.includes("Desparasitante") || nom.includes("Sanitario");
+
+                if (esSan) {
+                    editModalTipo.value = "Insumo Sanitario / Desparasitante";
+                    editModalEtapa.value = "";
+                } else {
+                    editModalTipo.value = "Alimento por Quintales";
+                    editModalEtapa.value = etapa || "Engorde";
+                }
+                recalcularModal();
             });
 
-            contadorResultados.textContent = `${visibles} resultado${visibles === 1 ? '' : 's'} encontrado${visibles === 1 ? '' : 's'}`;
-            sinResultadosMsg.style.display = visibles === 0 ? "block" : "none";
-        }
-
-        // =========================================================
-        // 3. CONTROL DE MODALES PARA CRUD (EDITAR Y ANULAR)
-        // =========================================================
-        const modalEditBackdrop = document.getElementById("modalEditarBackdrop");
-        const btnCerrarModalEdit = document.getElementById("btnCerrarModalEdit");
-        const btnCancelarModalEdit = document.getElementById("btnCancelarModalEdit");
-
-        const editModalId = document.getElementById("editModalId");
-        const editModalTipo = document.getElementById("editModalTipo");
-        const editModalInsumo = document.getElementById("editModalInsumo");
-        const editModalEtapa = document.getElementById("editModalEtapa");
-        const editModalFecha = document.getElementById("editModalFecha");
-        const editModalCantidad = document.getElementById("editModalCantidad");
-        const editModalCosto = document.getElementById("editModalCosto");
-        const editModalProveedor = document.getElementById("editModalProveedor");
-        const editModalFactura = document.getElementById("editModalFactura");
-        const editModalLabelCantidad = document.getElementById("editModalLabelCantidad");
-        const editModalLabelCosto = document.getElementById("editModalLabelCosto");
-        const editModalPreviewLibras = document.getElementById("editModalPreviewLibras");
-        const editModalPreviewGasto = document.getElementById("editModalPreviewGasto");
-
-        function recalcularModal() {
-            const cant = parseFloat(editModalCantidad.value) || 0;
-            const costo = parseFloat(editModalCosto.value) || 0;
-            const opt = editModalInsumo.options[editModalInsumo.selectedIndex];
-            const cat = opt ? (opt.getAttribute("data-categoria") || "") : "";
-            const nom = opt ? (opt.text || "") : "";
-
-            const esSanitario = editModalTipo.value === "Insumo Sanitario / Desparasitante" ||
-                                cat.includes("Sanitario") ||
-                                nom.includes("Desparasitante");
-
-            const gasto = cant * costo;
-
-            if (esSanitario) {
-                editModalLabelCantidad.textContent = "Cantidad (lb)";
-                editModalLabelCosto.textContent = "Costo por lb (RD$)";
-                editModalPreviewLibras.textContent = `${cant.toFixed(2)} lb (Insumo Sanitario)`;
-            } else {
-                const libras = cant * 100;
-                editModalLabelCantidad.textContent = "Cantidad (qq)";
-                editModalLabelCosto.textContent = "Costo Unitario (RD$)";
-                editModalPreviewLibras.textContent = `${cant.toFixed(2)} qq → ${libras.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} lb`;
-            }
-
-            editModalPreviewGasto.textContent = `RD$ ${gasto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
-
-        editModalInsumo.addEventListener("change", function () {
-            const opt = this.options[this.selectedIndex];
-            if (!opt) return;
-
-            const cat = opt.getAttribute("data-categoria") || "";
-            const etapa = opt.getAttribute("data-etapa") || "";
-            const nom = opt.text || "";
-
-            const esSan = cat.includes("Sanitario") || nom.includes("Desparasitante") || nom.includes("Sanitario");
-
-            if (esSan) {
-                editModalTipo.value = "Insumo Sanitario / Desparasitante";
-                editModalEtapa.value = "";
-            } else {
-                editModalTipo.value = "Alimento por Quintales";
-                editModalEtapa.value = etapa || "Engorde";
-            }
-            recalcularModal();
-        });
-
-        editModalTipo.addEventListener("change", function () {
-            const esAlimento = this.value === "Alimento por Quintales";
-            if (!esAlimento) {
-                for (let i = 0; i < editModalInsumo.options.length; i++) {
-                    const opt = editModalInsumo.options[i];
-                    const cat = opt.getAttribute("data-categoria") || "";
-                    const nom = opt.text || "";
-                    if (cat.includes("Sanitario") || nom.includes("Desparasitante")) {
-                        editModalInsumo.selectedIndex = i;
-                        editModalEtapa.value = "";
-                        break;
-                    }
-                }
-            } else {
-                const optActual = editModalInsumo.options[editModalInsumo.selectedIndex];
-                const cat = optActual ? (optActual.getAttribute("data-categoria") || "") : "";
-                if (cat.includes("Sanitario")) {
+            editModalTipo.addEventListener("change", function () {
+                const esAlimento = this.value === "Alimento por Quintales";
+                if (!esAlimento) {
                     for (let i = 0; i < editModalInsumo.options.length; i++) {
                         const opt = editModalInsumo.options[i];
-                        const catOpt = opt.getAttribute("data-categoria") || "";
-                        if (!catOpt.includes("Sanitario")) {
+                        const cat = opt.getAttribute("data-categoria") || "";
+                        const nom = opt.text || "";
+                        if (cat.includes("Sanitario") || nom.includes("Desparasitante")) {
                             editModalInsumo.selectedIndex = i;
-                            editModalEtapa.value = opt.getAttribute("data-etapa") || "Engorde";
+                            editModalEtapa.value = "";
                             break;
                         }
                     }
+                } else {
+                    const optActual = editModalInsumo.options[editModalInsumo.selectedIndex];
+                    const cat = optActual ? (optActual.getAttribute("data-categoria") || "") : "";
+                    if (cat.includes("Sanitario")) {
+                        for (let i = 0; i < editModalInsumo.options.length; i++) {
+                            const opt = editModalInsumo.options[i];
+                            const catOpt = opt.getAttribute("data-categoria") || "";
+                            if (!catOpt.includes("Sanitario")) {
+                                editModalInsumo.selectedIndex = i;
+                                editModalEtapa.value = opt.getAttribute("data-etapa") || "Engorde";
+                                break;
+                            }
+                        }
+                    }
                 }
-            }
-            recalcularModal();
-        });
-
-        editModalCantidad.addEventListener("input", recalcularModal);
-        editModalCosto.addEventListener("input", recalcularModal);
-
-        function cerrarModalEditar() {
-            modalEditBackdrop.classList.remove("show");
-        }
-
-        btnCerrarModalEdit.addEventListener("click", cerrarModalEditar);
-        btnCancelarModalEdit.addEventListener("click", cerrarModalEditar);
-
-        // Abrir Modal de Edición
-        document.querySelectorAll(".btn-trigger-edit").forEach(btn => {
-            btn.addEventListener("click", function (e) {
-                e.stopPropagation();
-                const id = this.getAttribute("data-id");
-                const insumoId = this.getAttribute("data-insumoid");
-                const fecha = this.getAttribute("data-fecha");
-                const cantidad = this.getAttribute("data-cantidad");
-                const costo = this.getAttribute("data-costo");
-                const proveedor = this.getAttribute("data-proveedor");
-                const factura = this.getAttribute("data-factura");
-                const tipo = this.getAttribute("data-tipo");
-                const etapa = this.getAttribute("data-etapa");
-
-                editModalId.value = id;
-                document.getElementById("modalEditarTitulo").textContent = `Editar Entrada #${id}`;
-                editModalFecha.value = fecha;
-                editModalCantidad.value = parseFloat(cantidad).toFixed(2);
-                editModalCosto.value = parseFloat(costo).toFixed(2);
-                editModalProveedor.value = proveedor || "";
-                editModalFactura.value = factura || "";
-
-                if (insumoId) {
-                    editModalInsumo.value = insumoId;
-                }
-
-                if (tipo) {
-                    editModalTipo.value = tipo;
-                }
-
-                const opt = editModalInsumo.options[editModalInsumo.selectedIndex];
-                const esSan = (opt && opt.getAttribute("data-categoria")?.includes("Sanitario")) ||
-                              (tipo && tipo.includes("Sanitario"));
-
-                editModalEtapa.value = esSan ? "" : (etapa || "");
-
                 recalcularModal();
-                modalEditBackdrop.classList.add("show");
+            });
+
+            editModalCantidad.addEventListener("input", recalcularModal);
+            editModalCosto.addEventListener("input", recalcularModal);
+
+            function cerrarModalEditar() {
+                modalEditBackdrop.classList.remove("show");
+            }
+
+            btnCerrarModalEdit.addEventListener("click", cerrarModalEditar);
+            btnCancelarModalEdit.addEventListener("click", cerrarModalEditar);
+
+            // Abrir Modal de Edición
+            document.querySelectorAll(".btn-trigger-edit").forEach(btn => {
+                btn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    const id = this.getAttribute("data-id");
+                    const insumoId = this.getAttribute("data-insumoid");
+                    const fecha = this.getAttribute("data-fecha");
+                    const cantidad = this.getAttribute("data-cantidad");
+                    const costo = this.getAttribute("data-costo");
+                    const proveedor = this.getAttribute("data-proveedor");
+                    const factura = this.getAttribute("data-factura");
+                    const tipo = this.getAttribute("data-tipo");
+                    const etapa = this.getAttribute("data-etapa");
+
+                    editModalId.value = id;
+                    document.getElementById("modalEditarTitulo").textContent = `Editar Entrada #${id}`;
+                    editModalFecha.value = fecha;
+                    editModalCantidad.value = parseFloat(cantidad).toFixed(2);
+                    editModalCosto.value = parseFloat(costo).toFixed(2);
+                    editModalProveedor.value = proveedor || "";
+                    editModalFactura.value = factura || "";
+
+                    if (insumoId) {
+                        editModalInsumo.value = insumoId;
+                    }
+
+                    if (tipo) {
+                        editModalTipo.value = tipo;
+                    }
+
+                    const opt = editModalInsumo.options[editModalInsumo.selectedIndex];
+                    const esSan = (opt && opt.getAttribute("data-categoria")?.includes("Sanitario")) ||
+                        (tipo && tipo.includes("Sanitario"));
+
+                    editModalEtapa.value = esSan ? "" : (etapa || "");
+
+                    recalcularModal();
+                    modalEditBackdrop.classList.add("show");
+                });
+            });
+
+            // Modal de Eliminación / Anulación
+            const modalDeleteBackdrop = document.getElementById("modalEliminarBackdrop");
+            const btnCerrarModalDelete = document.getElementById("btnCerrarModalDelete");
+            const btnCancelarModalDelete = document.getElementById("btnCancelarModalDelete");
+            const eliminarModalId = document.getElementById("eliminarModalId");
+            const eliminarModalDetalle = document.getElementById("eliminarModalDetalle");
+
+            function cerrarModalEliminar() {
+                modalDeleteBackdrop.classList.remove("show");
+            }
+
+            btnCerrarModalDelete.addEventListener("click", cerrarModalEliminar);
+            btnCancelarModalDelete.addEventListener("click", cerrarModalEliminar);
+
+            document.querySelectorAll(".btn-trigger-delete").forEach(btn => {
+                btn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    const id = this.getAttribute("data-id");
+                    const prod = this.getAttribute("data-producto");
+                    const fecha = this.getAttribute("data-fecha");
+                    const cant = this.getAttribute("data-cantidad");
+                    const gasto = this.getAttribute("data-gasto");
+                    const prov = this.getAttribute("data-proveedor");
+
+                    eliminarModalId.value = id;
+                    eliminarModalDetalle.innerHTML = `
+                            <div><strong>Registro:</strong> Entrada #${id}</div>
+                            <div><strong>Fecha:</strong> ${fecha}</div>
+                            <div><strong>Producto:</strong> ${prod}</div>
+                            <div><strong>Cantidad Registrada:</strong> ${cant}</div>
+                            <div><strong>Gasto Imputado:</strong> ${gasto}</div>
+                            <div><strong>Proveedor / Factura:</strong> ${prov}</div>
+                        `;
+
+                    modalDeleteBackdrop.classList.add("show");
+                });
+            });
+
+            // Cerrar modales con clic fuera de la caja
+            window.addEventListener("click", function (e) {
+                if (e.target === modalEditBackdrop) cerrarModalEditar();
+                if (e.target === modalDeleteBackdrop) cerrarModalEliminar();
             });
         });
-
-        // Modal de Eliminación / Anulación
-        const modalDeleteBackdrop = document.getElementById("modalEliminarBackdrop");
-        const btnCerrarModalDelete = document.getElementById("btnCerrarModalDelete");
-        const btnCancelarModalDelete = document.getElementById("btnCancelarModalDelete");
-        const eliminarModalId = document.getElementById("eliminarModalId");
-        const eliminarModalDetalle = document.getElementById("eliminarModalDetalle");
-
-        function cerrarModalEliminar() {
-            modalDeleteBackdrop.classList.remove("show");
-        }
-
-        btnCerrarModalDelete.addEventListener("click", cerrarModalEliminar);
-        btnCancelarModalDelete.addEventListener("click", cerrarModalEliminar);
-
-        document.querySelectorAll(".btn-trigger-delete").forEach(btn => {
-            btn.addEventListener("click", function (e) {
-                e.stopPropagation();
-                const id = this.getAttribute("data-id");
-                const prod = this.getAttribute("data-producto");
-                const fecha = this.getAttribute("data-fecha");
-                const cant = this.getAttribute("data-cantidad");
-                const gasto = this.getAttribute("data-gasto");
-                const prov = this.getAttribute("data-proveedor");
-
-                eliminarModalId.value = id;
-                eliminarModalDetalle.innerHTML = `
-                    <div><strong>Registro:</strong> Entrada #${id}</div>
-                    <div><strong>Fecha:</strong> ${fecha}</div>
-                    <div><strong>Producto:</strong> ${prod}</div>
-                    <div><strong>Cantidad Registrada:</strong> ${cant}</div>
-                    <div><strong>Gasto Imputado:</strong> ${gasto}</div>
-                    <div><strong>Proveedor / Factura:</strong> ${prov}</div>
-                `;
-
-                modalDeleteBackdrop.classList.add("show");
-            });
-        });
-
-        // Cerrar modales con clic fuera de la caja
-        window.addEventListener("click", function (e) {
-            if (e.target === modalEditBackdrop) cerrarModalEditar();
-            if (e.target === modalDeleteBackdrop) cerrarModalEliminar();
-        });
-    });
-</script>
-
-</body>
-</html>
+    </script>
+}
