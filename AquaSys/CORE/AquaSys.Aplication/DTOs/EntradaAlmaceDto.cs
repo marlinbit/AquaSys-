@@ -6,7 +6,7 @@ namespace AquaSys.Aplication.DTOs;
 public class CrearEntradaAlmacenDto
 {
     [Required(ErrorMessage = "Debe seleccionar un insumo o alimento.")]
-    public int InsumoId { get; set; }
+    public int? InsumoId { get; set; }
 
     [Required(ErrorMessage = "La fecha de entrada es obligatoria.")]
     public DateTime FechaEntrada { get; set; } = DateTime.Now;
@@ -18,11 +18,11 @@ public class CrearEntradaAlmacenDto
 
     [Required(ErrorMessage = "Ingrese la cantidad comprada.")]
     [Range(0.01, 100000, ErrorMessage = "La cantidad debe ser mayor a 0.")]
-    public decimal CantidadQuintales { get; set; }
+    public decimal? CantidadQuintales { get; set; }
 
     [Required(ErrorMessage = "Ingrese el costo unitario.")]
     [Range(0.01, 1000000, ErrorMessage = "El costo unitario debe ser mayor a 0.")]
-    public decimal CostoUnitario { get; set; } = 3600.00m;
+    public decimal? CostoUnitario { get; set; }
 
     [MaxLength(150)]
     public string? Proveedor { get; set; }

@@ -72,8 +72,15 @@ public class AlmacenService : IAlmacenAppService, IAlmacenService
 
     public async Task<(bool Exito, string Mensaje, int? EntradaId)> RegistrarCompraInsumoAsync(CrearEntradaAlmacenDto dto)
     {
-        if (dto.CantidadQuintales <= 0 || dto.CostoUnitario <= 0)
+        if (!dto.InsumoId.HasValue || dto.InsumoId.Value <= 0)
+            return (false, "Debe seleccionar un insumo o alimento.", null);
+
+        if (!dto.CantidadQuintales.HasValue || dto.CantidadQuintales.Value <= 0 ||
+            !dto.CostoUnitario.HasValue || dto.CostoUnitario.Value <= 0)
             return (false, "La cantidad comprada y el costo unitario deben ser mayores a cero.", null);
+
+        decimal cantVal = dto.CantidadQuintales.Value;
+        decimal costoVal = dto.CostoUnitario.Value;
 
         var usuario = await _context.Set<Usuario>().FindAsync(dto.UsuarioPropietarioId);
         if (usuario == null)
@@ -85,7 +92,7 @@ public class AlmacenService : IAlmacenAppService, IAlmacenService
             return (false, "Acceso denegado: Solo el Propietario / Administrador puede registrar compras en almacén.", null);
         }
 
-        var insumo = await _context.Set<Insumo>().FindAsync(dto.InsumoId);
+        var insumo = await _context.Set<Insumo>().FindAsync(dto.InsumoId.Value);
         if (insumo == null || !insumo.Activo)
             return (false, "El insumo o alimento seleccionado no existe o está inactivo.", null);
 
@@ -107,10 +114,10 @@ public class AlmacenService : IAlmacenAppService, IAlmacenService
                                         (insumo.Categoria == "Alimento Balanceado" || dto.TipoEntrada == "Alimento por Quintales");
 
             decimal librasSumadas = esAlimentoPorQuintal
-                ? Math.Round(dto.CantidadQuintales * librasPorQuintal, 2)
-                : Math.Round(dto.CantidadQuintales, 2); // En sanitarios la cantidad es directa en libras
+                ? Math.Round(cantVal * librasPorQuintal, 2)
+                : Math.Round(cantVal, 2); // En sanitarios la cantidad es directa en libras
 
-            decimal costoTotal = Math.Round(dto.CantidadQuintales * dto.CostoUnitario, 2);
+            decimal costoTotal = Math.Round(cantVal * costoVal, 2);
 
             var nuevaEntrada = new EntradaAlmacen
             {
@@ -118,9 +125,9 @@ public class AlmacenService : IAlmacenAppService, IAlmacenService
                 FechaEntrada = dto.FechaEntrada,
                 TipoEntrada = esAlimentoPorQuintal ? "Alimento por Quintales" : "Insumo Sanitario / Desparasitante",
                 EtapaAlimento = esAlimentoPorQuintal ? (insumo.EtapaAlimento ?? dto.EtapaAlimento) : null,
-                CantidadQuintales = dto.CantidadQuintales,
+                CantidadQuintales = cantVal,
                 CantidadLibrasSumadas = librasSumadas,
-                CostoUnitario = dto.CostoUnitario,
+                CostoUnitario = costoVal,
                 CostoTotalGasto = costoTotal,
                 Proveedor = dto.Proveedor,
                 NumeroFacturaReferencia = dto.NumeroFacturaReferencia,
@@ -137,12 +144,12 @@ public class AlmacenService : IAlmacenAppService, IAlmacenService
 
             if (esAlimentoPorQuintal)
             {
-                insumo.CostoReferenciaQuintal = dto.CostoUnitario;
-                insumo.CostoPromedioPorLibra = Math.Round(dto.CostoUnitario / librasPorQuintal, 2);
+                insumo.CostoReferenciaQuintal = costoVal;
+                insumo.CostoPromedioPorLibra = Math.Round(costoVal / librasPorQuintal, 2);
             }
             else
             {
-                insumo.CostoPromedioPorLibra = dto.CostoUnitario;
+                insumo.CostoPromedioPorLibra = costoVal;
             }
 
             insumo.AlertaStockCriticoActiva = insumo.StockActualLibras < insumo.UmbralMinimoLibras;

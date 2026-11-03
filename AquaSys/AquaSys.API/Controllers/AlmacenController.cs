@@ -27,7 +27,9 @@ public class AlmacenController : Controller
         {
             FechaEntrada = DateTime.Now,
             TipoEntrada = string.Empty,
-            CostoUnitario = 3600.00m,
+            InsumoId = null,
+            CantidadQuintales = null,
+            CostoUnitario = null,
             UsuarioPropietarioId = 1 // Propietario / Administrador activo
         };
 
