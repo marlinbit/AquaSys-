@@ -17,7 +17,7 @@ namespace AquaSys.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -770,10 +770,10 @@ namespace AquaSys.Infrastructure.Migrations
                             NombreProducto = "Alimento Balanceado Iniciador",
                             RegistroGuid = new Guid("66666666-6666-6666-6666-000000000001"),
                             Sincronizado = false,
-                            StockActualLibras = 1000.00m,
-                            StockActualQuintales = 10.00m,
-                            UmbralMinimoLibras = 300.00m,
-                            UmbralMinimoQuintales = 3.00m
+                            StockActualLibras = 300.00m,
+                            StockActualQuintales = 3.00m,
+                            UmbralMinimoLibras = 200.00m,
+                            UmbralMinimoQuintales = 2.00m
                         },
                         new
                         {
@@ -789,16 +789,16 @@ namespace AquaSys.Infrastructure.Migrations
                             NombreProducto = "Alimento Balanceado Crecimiento",
                             RegistroGuid = new Guid("66666666-6666-6666-6666-000000000002"),
                             Sincronizado = false,
-                            StockActualLibras = 1500.00m,
-                            StockActualQuintales = 15.00m,
-                            UmbralMinimoLibras = 500.00m,
-                            UmbralMinimoQuintales = 5.00m
+                            StockActualLibras = 400.00m,
+                            StockActualQuintales = 4.00m,
+                            UmbralMinimoLibras = 300.00m,
+                            UmbralMinimoQuintales = 3.00m
                         },
                         new
                         {
                             Id = 3,
                             Activo = true,
-                            AlertaStockCriticoActiva = false,
+                            AlertaStockCriticoActiva = true,
                             Categoria = "Alimento Balanceado",
                             Codigo = "INS-ALM-03",
                             CostoPromedioPorLibra = 36.00m,
@@ -808,8 +808,8 @@ namespace AquaSys.Infrastructure.Migrations
                             NombreProducto = "Alimento Balanceado Engorde",
                             RegistroGuid = new Guid("66666666-6666-6666-6666-000000000003"),
                             Sincronizado = false,
-                            StockActualLibras = 2000.00m,
-                            StockActualQuintales = 20.00m,
+                            StockActualLibras = 250.00m,
+                            StockActualQuintales = 2.50m,
                             UmbralMinimoLibras = 500.00m,
                             UmbralMinimoQuintales = 5.00m
                         },
@@ -826,10 +826,10 @@ namespace AquaSys.Infrastructure.Migrations
                             NombreProducto = "Desparasitante / Sal en Grano Acuícola",
                             RegistroGuid = new Guid("66666666-6666-6666-6666-000000000004"),
                             Sincronizado = false,
-                            StockActualLibras = 200.00m,
-                            StockActualQuintales = 2.00m,
-                            UmbralMinimoLibras = 50.00m,
-                            UmbralMinimoQuintales = 0.50m
+                            StockActualLibras = 25.00m,
+                            StockActualQuintales = 0.25m,
+                            UmbralMinimoLibras = 10.00m,
+                            UmbralMinimoQuintales = 0.10m
                         });
                 });
 
