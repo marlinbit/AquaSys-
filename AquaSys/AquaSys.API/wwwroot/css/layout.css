@@ -1,4 +1,4 @@
-﻿:root {
+:root {
     --bg-app: #F8FAFC;
     --bg-white: #FFFFFF;
     --border-subtle: #E2E8F0;
@@ -6,10 +6,12 @@
     --text-heading: #1E293B;
     --text-body: #334155;
     --text-muted: #64748B;
-    --navy-active: #1E293B;
+    --navy-primary: #1E293B;
     --navy-hover: #0F172A;
-    --color-success: #16A34A;
-    --color-danger: #DC2626;
+    --color-success: #15803D;
+    --color-success-bg: #DCFCE7;
+    --color-danger: #B91C1C;
+    --color-danger-bg: #FEE2E2;
 }
 
 * {
@@ -42,14 +44,20 @@ body {
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     flex-shrink: 0;
 }
 
 .brand-header {
+    padding: 0 6px 24px 6px;
+}
+
+.brand-link {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 8px 28px 8px;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--text-heading);
 }
 
 .brand-logo-icon {
@@ -87,28 +95,28 @@ body {
     transition: all 0.15s ease;
 }
 
-    .nav-item-link svg {
-        width: 17px;
-        height: 17px;
-        stroke-width: 1.8;
-        stroke: currentColor;
-        fill: none;
-    }
+.nav-item-link svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.8;
+    stroke: currentColor;
+    fill: none;
+}
 
-    .nav-item-link:hover {
-        background-color: #F1F5F9;
-        color: var(--text-heading);
-    }
+.nav-item-link:hover {
+    background-color: #F1F5F9;
+    color: var(--text-heading);
+}
 
-    .nav-item-link.active {
-        background-color: var(--navy-active);
-        color: #FFFFFF;
-        font-weight: 600;
-    }
+.nav-item-link.active {
+    background-color: var(--navy-primary);
+    color: #FFFFFF;
+    font-weight: 600;
+}
 
-        .nav-item-link.active svg {
-            stroke: #FFFFFF;
-        }
+.nav-item-link.active svg {
+    stroke: #FFFFFF;
+}
 
 /* Contenido Principal Fluido */
 .saas-main {
@@ -150,9 +158,9 @@ body {
     justify-content: center;
 }
 
-    .icon-btn:hover {
-        color: var(--text-heading);
-    }
+.icon-btn:hover {
+    color: var(--text-heading);
+}
 
 .avatar-circle {
     width: 30px;
@@ -166,29 +174,214 @@ body {
     cursor: pointer;
 }
 
-/* Responsive Mobile */
+/* Barra Superior Compacta de Stock / Indicadores (Image 1) */
+.stock-summary-bar {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 20px;
+}
+
+.stock-col {
+    padding: 0 16px;
+    border-right: 1px solid var(--border-subtle);
+}
+
+.stock-col:first-child {
+    padding-left: 0;
+}
+
+.stock-col:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.stock-col-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.stock-col-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-heading);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.status-optimo {
+    color: var(--color-success);
+    font-weight: 500;
+}
+
+.status-critico {
+    color: var(--color-danger);
+    font-weight: 500;
+}
+
+/* Insignias / Pills Suaves (Image 3) */
+.badge-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #334155;
+}
+
+.dot-green {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #22C55E;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+}
+
+.badge-soft-green {
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Botón Convencional SaaS Azul Marino */
+.btn-navy-saas {
+    width: 100%;
+    height: 38px;
+    background-color: var(--navy-primary);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+}
+
+.btn-navy-saas:hover {
+    background-color: var(--navy-hover);
+    color: #FFFFFF;
+}
+
+/* Tarjetas Convencionales SaaS (Image 2) */
+.card-conventional {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    transition: border-color 0.15s ease;
+}
+
+.card-conventional:hover {
+    border-color: #CBD5E1;
+}
+
+.card-header-clean {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.card-title-clean {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0;
+}
+
+.card-subtitle-clean {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    margin-bottom: 0;
+}
+
+.card-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #F1F5F9;
+}
+
+.card-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 2px;
+}
+
+.card-stat-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-heading);
+    display: block;
+}
+
+.card-meta-line {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
+.card-meta-line strong {
+    color: var(--text-heading);
+    font-weight: 600;
+}
+
+/* Responsive */
 @media (max-width: 992px) {
     .saas-layout {
         flex-direction: column;
     }
-
     .saas-sidebar {
         width: 100%;
         border-right: none;
         border-bottom: 1px solid var(--border-subtle);
         padding: 12px 16px;
     }
-
     .brand-header {
         padding-bottom: 12px;
     }
-
     .sidebar-nav {
         flex-direction: row;
         overflow-x: auto;
     }
-
     .saas-main {
         padding: 16px;
+    }
+    .stock-summary-bar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .stock-col {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding-bottom: 8px;
     }
 }
