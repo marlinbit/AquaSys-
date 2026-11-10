@@ -1,17 +1,22 @@
-using AquaSys.Aplication.DTOs;
-using AquaSys.Domain.Entities;
-using AquaSys.Infrastructure.Data;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using AquaSys.Aplication.DTOs;
+using AquaSys.Domain.Entities;
+using AquaSys.Infrastructure.Data;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AquaSys.API.Controllers;
 
-public class UsuariosController : Controller
+[ApiController]
+[Route("api/[controller]")]
+[Produces("application/json")]
+public class UsuariosController : ControllerBase
 {
     private readonly AquaSysDbContext _context;
 
@@ -20,196 +25,156 @@ public class UsuariosController : Controller
         _context = context;
     }
 
+    /// <summary>
+    /// HU-14: Obtiene la lista de usuarios registrados en el sistema.
+    /// </summary>
     [HttpGet]
-    public async Task<IActionResult> Index()
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerUsuarios()
     {
-        ViewBag.Usuarios = await _context.Usuarios
+        var usuarios = await _context.Usuarios
             .OrderBy(u => u.Id)
+            .Select(u => new
+            {
+                u.Id,
+                u.NombreCompleto,
+                u.NombreUsuario,
+                u.Rol,
+                u.Departamento,
+                u.Activo,
+                u.CuentaBloqueada,
+                u.IntentosFallidosConsecutivos,
+                u.FechaCreacion,
+                u.FechaUltimoAccesoExitoso
+            })
             .ToListAsync();
 
-        ViewBag.BitacoraAccesos = await _context.BitacorasAuditoria
-            .Include(b => b.Usuario)
-            .Where(b => b.Modulo == "Seguridad" || b.Modulo == "ControlAcceso")
-            .OrderByDescending(b => b.FechaHoraEvento)
-            .Take(25)
-            .ToListAsync();
-
-        var modelo = new CrearUsuarioDto();
-        return View(modelo);
+        return Ok(usuarios);
     }
 
+    /// <summary>
+    /// HU-14: Registra una nueva cuenta de usuario con rol asignado.
+    /// </summary>
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(CrearUsuarioDto dto)
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CrearUsuario([FromBody] CrearUsuarioDto dto)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Complete todos los campos requeridos para registrar al usuario.";
-            return RedirectToAction(nameof(Index));
+            return BadRequest(ModelState);
         }
 
         string usuarioNormalizado = dto.NombreUsuario.Trim().ToLower();
-
         bool existe = await _context.Usuarios.AnyAsync(u => u.NombreUsuario.ToLower() == usuarioNormalizado);
         if (existe)
         {
-            TempData["Error"] = $"El nombre de usuario '{dto.NombreUsuario}' ya está registrado.";
-            return RedirectToAction(nameof(Index));
+            return BadRequest(new { exito = false, mensaje = $"El nombre de usuario '{dto.NombreUsuario}' ya está registrado." });
         }
 
         string hash = HashPassword(dto.Password);
-
-        var nuevo = new Usuario
+        var nuevoUsuario = new Usuario
         {
             NombreCompleto = dto.NombreCompleto.Trim(),
             NombreUsuario = dto.NombreUsuario.Trim(),
+            Rol = dto.Rol.Trim(),
+            Departamento = dto.Departamento.Trim(),
             PasswordHash = hash,
-            AlgoritmoHash = "SHA256",
-            Rol = dto.Rol,
-            Departamento = dto.Departamento,
+            AlgoritmoHash = "SHA-256",
             Activo = true,
-            CuentaBloqueada = false,
-            IntentosFallidosConsecutivos = 0,
-            MaximoIntentosPermitidos = 5,
             FechaCreacion = DateTime.Now
         };
 
-        _context.Usuarios.Add(nuevo);
+        _context.Usuarios.Add(nuevoUsuario);
         await _context.SaveChangesAsync();
-
-        // Registrar en bitácora de control de acceso
-        _context.BitacorasAuditoria.Add(new BitacoraAuditoria
-        {
-            FechaHoraEvento = DateTime.Now,
-            UsuarioId = nuevo.Id,
-            RolUsuarioEnEvento = nuevo.Rol,
-            Modulo = "ControlAcceso",
-            TipoOperacion = "RegistroUsuario",
-            EntidadAfectada = "Usuario",
-            RegistroAfectadoId = nuevo.Id,
-            DescripcionOperacion = $"Se dio de alta al integrante '{nuevo.NombreCompleto}' con rol '{nuevo.Rol}' en el departamento '{nuevo.Departamento}'.",
-            EsInalterable = true
-        });
-
-        await _context.SaveChangesAsync();
-
-        TempData["Exito"] = $"Usuario '{nuevo.NombreCompleto}' registrado exitosamente en el sistema.";
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CambiarPassword(CambiarPasswordDto dto)
-    {
-        if (dto.UsuarioId <= 0 || string.IsNullOrWhiteSpace(dto.NuevaPassword) || dto.NuevaPassword.Length < 4)
-        {
-            TempData["Error"] = "La contraseña debe contener al menos 4 caracteres.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        var usuario = await _context.Usuarios.FindAsync(dto.UsuarioId);
-        if (usuario == null)
-        {
-            TempData["Error"] = "Usuario no encontrado.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        usuario.PasswordHash = HashPassword(dto.NuevaPassword);
-        usuario.FechaUltimaModificacion = DateTime.Now;
 
         _context.BitacorasAuditoria.Add(new BitacoraAuditoria
         {
-            FechaHoraEvento = DateTime.Now,
-            UsuarioId = usuario.Id,
-            RolUsuarioEnEvento = usuario.Rol,
+            UsuarioId = nuevoUsuario.Id,
+            RolUsuarioEnEvento = nuevoUsuario.Rol,
             Modulo = "Seguridad",
-            TipoOperacion = "CambioPassword",
+            TipoOperacion = "CrearUsuario",
             EntidadAfectada = "Usuario",
-            RegistroAfectadoId = usuario.Id,
-            DescripcionOperacion = $"Actualización de credenciales de acceso para la cuenta '{usuario.NombreUsuario}'.",
-            EsInalterable = true
+            RegistroAfectadoId = nuevoUsuario.Id,
+            DescripcionOperacion = $"Se creó el usuario '{nuevoUsuario.NombreUsuario}' con rol '{nuevoUsuario.Rol}'."
         });
-
         await _context.SaveChangesAsync();
-        TempData["Exito"] = $"Contraseña actualizada exitosamente para '{usuario.NombreCompleto}'.";
-        return RedirectToAction(nameof(Index));
+
+        return StatusCode(StatusCodes.Status201Created, new
+        {
+            exito = true,
+            mensaje = $"Usuario '{nuevoUsuario.NombreUsuario}' creado exitosamente.",
+            usuarioId = nuevoUsuario.Id
+        });
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Desbloquear(int id)
+    /// <summary>
+    /// HU-14 / RNF-03: Desbloquea la cuenta de un usuario y restablece el contador de intentos fallidos.
+    /// </summary>
+    [HttpPost("{id:int}/desbloquear")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DesbloquearUsuario(int id, [FromQuery] int administradorId = 1)
     {
         var usuario = await _context.Usuarios.FindAsync(id);
         if (usuario == null)
         {
-            TempData["Error"] = "Usuario no encontrado.";
-            return RedirectToAction(nameof(Index));
+            return NotFound(new { exito = false, mensaje = $"Usuario con ID {id} no encontrado." });
         }
 
         usuario.CuentaBloqueada = false;
         usuario.IntentosFallidosConsecutivos = 0;
         usuario.FechaHoraBloqueo = null;
-        usuario.FechaUltimaModificacion = DateTime.Now;
-
-        // Limpia el bloqueo general de intentos
-        LoginController.RestablecerIntentosGenerales();
+        usuario.DesbloqueadoPorPropietarioId = administradorId;
 
         _context.BitacorasAuditoria.Add(new BitacoraAuditoria
         {
-            FechaHoraEvento = DateTime.Now,
-            UsuarioId = usuario.Id,
-            RolUsuarioEnEvento = usuario.Rol,
+            UsuarioId = administradorId,
+            RolUsuarioEnEvento = "Propietario / Administrador",
             Modulo = "Seguridad",
             TipoOperacion = "DesbloqueoCuenta",
             EntidadAfectada = "Usuario",
             RegistroAfectadoId = usuario.Id,
-            DescripcionOperacion = $"El Propietario / Administrador desbloqueó la cuenta de '{usuario.NombreCompleto}'.",
-            EsInalterable = true
+            DescripcionOperacion = $"El administrador desbloqueó la cuenta del usuario '{usuario.NombreUsuario}'."
         });
 
         await _context.SaveChangesAsync();
-        TempData["Exito"] = $"Cuenta de '{usuario.NombreCompleto}' desbloqueada correctamente.";
-        return RedirectToAction(nameof(Index));
+
+        return Ok(new { exito = true, mensaje = $"Cuenta del usuario '{usuario.NombreUsuario}' desbloqueada correctamente." });
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AlternarEstado(int id)
+    /// <summary>
+    /// HU-14 / RNF-06: Consulta la bitácora inalterable de auditoría para accesos y eventos de seguridad.
+    /// </summary>
+    [HttpGet("auditoria")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerBitacoraAuditoria([FromQuery] int limite = 50)
     {
-        var usuario = await _context.Usuarios.FindAsync(id);
-        if (usuario == null)
-        {
-            TempData["Error"] = "Usuario no encontrado.";
-            return RedirectToAction(nameof(Index));
-        }
+        var logs = await _context.BitacorasAuditoria
+            .Include(b => b.Usuario)
+            .OrderByDescending(b => b.FechaHoraEvento)
+            .Take(limite)
+            .Select(b => new
+            {
+                b.Id,
+                b.FechaHoraEvento,
+                b.Modulo,
+                b.TipoOperacion,
+                b.EntidadAfectada,
+                b.RegistroAfectadoId,
+                b.DescripcionOperacion,
+                b.EsInalterable,
+                Usuario = b.Usuario != null ? b.Usuario.NombreUsuario : "Sistema"
+            })
+            .ToListAsync();
 
-        usuario.Activo = !usuario.Activo;
-        usuario.FechaUltimaModificacion = DateTime.Now;
-
-        string accion = usuario.Activo ? "activada" : "desactivada";
-
-        _context.BitacorasAuditoria.Add(new BitacoraAuditoria
-        {
-            FechaHoraEvento = DateTime.Now,
-            UsuarioId = usuario.Id,
-            RolUsuarioEnEvento = usuario.Rol,
-            Modulo = "ControlAcceso",
-            TipoOperacion = usuario.Activo ? "ActivarUsuario" : "DesactivarUsuario",
-            EntidadAfectada = "Usuario",
-            RegistroAfectadoId = usuario.Id,
-            DescripcionOperacion = $"La cuenta del usuario '{usuario.NombreUsuario}' fue {accion}.",
-            EsInalterable = true
-        });
-
-        await _context.SaveChangesAsync();
-        TempData["Exito"] = $"La cuenta de '{usuario.NombreCompleto}' ha sido {accion}.";
-        return RedirectToAction(nameof(Index));
+        return Ok(logs);
     }
 
     private static string HashPassword(string password)
     {
         using var sha = SHA256.Create();
-        byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+        var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
         return Convert.ToBase64String(bytes);
     }
 }
