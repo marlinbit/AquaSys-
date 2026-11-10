@@ -1,14 +1,18 @@
-﻿using AquaSys.Aplication.DTOs;
-using AquaSys.Aplication.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using AquaSys.Aplication.DTOs;
+using AquaSys.Aplication.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AquaSys.API.Controllers;
 
-public class EstanquesController : Controller
+[ApiController]
+[Route("api/[controller]")]
+[Produces("application/json")]
+public class EstanquesController : ControllerBase
 {
-    private const int UsuarioActivoId = 2; // Encargado de Crianza (temporal hasta HU-14)
-
+    private const int UsuarioActivoPorDefecto = 2; // Encargado de Crianza
     private readonly IEstanqueAppService _estanqueService;
 
     public EstanquesController(IEstanqueAppService estanqueService)
@@ -16,32 +20,63 @@ public class EstanquesController : Controller
         _estanqueService = estanqueService;
     }
 
-    // Panel de estanques (HU-01)
+    /// <summary>
+    /// HU-01: Obtiene la lista y estado operativo de los 5 estanques de geomembrana.
+    /// </summary>
+    /// <returns>Listado de estanques con su capacidad y estado actual.</returns>
     [HttpGet]
-    public async Task<IActionResult> Index()
+    [ProducesResponseType(typeof(List<EstanqueResumenDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerEstanques()
     {
         var estanques = await _estanqueService.ObtenerEstanquesAsync();
-        return View(estanques);
+        return Ok(estanques);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CambiarEstado(CambiarEstadoEstanqueDto dto)
+    /// <summary>
+    /// HU-01: Obtiene el detalle de un estanque específico por su identificador.
+    /// </summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(EstanqueResumenDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenerPorId(int id)
+    {
+        var estanques = await _estanqueService.ObtenerEstanquesAsync();
+        var estanque = estanques.Find(e => e.Id == id);
+        if (estanque == null)
+        {
+            return NotFound(new { exito = false, mensaje = $"Estanque con ID {id} no fue encontrado." });
+        }
+
+        return Ok(estanque);
+    }
+
+    /// <summary>
+    /// HU-01: Cambia el estado operativo de un estanque (Disponible, En cría, Mantenimiento).
+    /// </summary>
+    /// <param name="dto">Datos del cambio de estado y motivo en caso de mantenimiento.</param>
+    [HttpPost("cambiar-estado")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CambiarEstado([FromBody] CambiarEstadoEstanqueDto dto)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Los datos enviados no son válidos.";
-            return RedirectToAction(nameof(Index));
+            return BadRequest(ModelState);
         }
 
-        dto.UsuarioId = UsuarioActivoId;
+        if (dto.UsuarioId <= 0)
+        {
+            dto.UsuarioId = UsuarioActivoPorDefecto;
+        }
+
         var resultado = await _estanqueService.CambiarEstadoAsync(dto);
 
         if (resultado.Exito)
-            TempData["Exito"] = resultado.Mensaje;
-        else
-            TempData["Error"] = resultado.Mensaje;
+        {
+            return Ok(new { exito = true, mensaje = resultado.Mensaje });
+        }
 
-        return RedirectToAction(nameof(Index));
+        return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
 }
+

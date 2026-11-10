@@ -9,10 +9,11 @@
   <ItemGroup>
     <ProjectReference Include="..\AquaSys.Infrastructure\AquaSys.Infrastructure.csproj" />
     <ProjectReference Include="..\CORE\AquaSys.Aplication\AquaSys.Aplication.csproj" />
-    <ProjectReference Include="..\CORE\AquaSys.Domain\AquaSys.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

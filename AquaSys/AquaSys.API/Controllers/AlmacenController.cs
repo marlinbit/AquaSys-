@@ -1,14 +1,18 @@
-using AquaSys.Aplication.DTOs;
-using AquaSys.Aplication.Interfaces;
-using Microsoft.AspNetCore.Mvc;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using AquaSys.Aplication.DTOs;
+using AquaSys.Aplication.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AquaSys.API.Controllers;
 
-public class AlmacenController : Controller
+[ApiController]
+[Route("api/[controller]")]
+[Produces("application/json")]
+public class AlmacenController : ControllerBase
 {
+    private const int UsuarioPropietarioPorDefecto = 1;
     private readonly IAlmacenAppService _almacenService;
 
     public AlmacenController(IAlmacenAppService almacenService)
@@ -16,87 +20,116 @@ public class AlmacenController : Controller
         _almacenService = almacenService;
     }
 
-    // Pantalla principal de Almacén y Compras (HU-09)
-    [HttpGet]
-    public async Task<IActionResult> Index()
+    /// <summary>
+    /// HU-09: Obtiene el inventario actual de alimento balanceado (en quintales y libras) e insumos sanitarios con alertas de stock crítico.
+    /// </summary>
+    [HttpGet("stock")]
+    [ProducesResponseType(typeof(List<InsumoResumenStockDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerStock()
     {
-        ViewBag.EstadoStock = await _almacenService.ObtenerEstadoAlmacenAsync();
-        ViewBag.HistorialEntradas = await _almacenService.ObtenerHistorialEntradasAsync();
-
-        var modelo = new CrearEntradaAlmacenDto
-        {
-            FechaEntrada = DateTime.Now,
-            TipoEntrada = string.Empty,
-            InsumoId = null,
-            CantidadQuintales = null,
-            CostoUnitario = null,
-            UsuarioPropietarioId = 1 // Propietario / Administrador activo
-        };
-
-        return View(modelo);
+        var stock = await _almacenService.ObtenerEstadoAlmacenAsync();
+        return Ok(stock);
     }
 
-    // Procesa el formulario cuando presionas "Registrar Compra"
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RegistrarEntrada(CrearEntradaAlmacenDto dto)
+    /// <summary>
+    /// HU-09: Consulta el historial de compras y entradas al almacén.
+    /// </summary>
+    [HttpGet("entradas")]
+    [ProducesResponseType(typeof(List<EntradaAlmacenListadoDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerHistorialEntradas()
+    {
+        var entradas = await _almacenService.ObtenerHistorialEntradasAsync();
+        return Ok(entradas);
+    }
+
+    /// <summary>
+    /// HU-09: Registra una nueva compra o entrada de alimento por quintales o insumo sanitario en libras.
+    /// </summary>
+    [HttpPost("entradas")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RegistrarEntrada([FromBody] CrearEntradaAlmacenDto dto)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Verifique que la cantidad y el costo unitario sean mayores a cero.";
-            return RedirectToAction(nameof(Index));
+            return BadRequest(ModelState);
+        }
+
+        if (dto.UsuarioPropietarioId <= 0)
+        {
+            dto.UsuarioPropietarioId = UsuarioPropietarioPorDefecto;
         }
 
         var resultado = await _almacenService.RegistrarCompraInsumoAsync(dto);
 
         if (resultado.Exito)
-            TempData["Exito"] = resultado.Mensaje;
-        else
-            TempData["Error"] = resultado.Mensaje;
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // Edita una entrada existente recalculando stocks y registrando auditoría
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditarEntrada(EditarEntradaAlmacenDto dto)
-    {
-        if (dto.Id <= 0 || dto.CantidadQuintales <= 0 || dto.CostoUnitario <= 0)
         {
-            TempData["Error"] = "Los datos ingresados para la edición no son válidos.";
-            return RedirectToAction(nameof(Index));
+            return StatusCode(StatusCodes.Status201Created, new
+            {
+                exito = true,
+                mensaje = resultado.Mensaje,
+                entradaId = resultado.EntradaId
+            });
         }
 
-        dto.UsuarioPropietarioId = 1; // Usuario activo
+        return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
+    }
+
+    /// <summary>
+    /// HU-09: Modifica una entrada de almacén existente recalculando existencias y costos.
+    /// </summary>
+    [HttpPut("entradas/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ModificarEntrada(int id, [FromBody] EditarEntradaAlmacenDto dto)
+    {
+        if (id <= 0 || dto.Id != id)
+        {
+            return BadRequest(new { exito = false, mensaje = "El identificador de la ruta no coincide con el cuerpo de la solicitud." });
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        if (dto.UsuarioPropietarioId <= 0)
+        {
+            dto.UsuarioPropietarioId = UsuarioPropietarioPorDefecto;
+        }
+
         var resultado = await _almacenService.ModificarEntradaAlmacenAsync(dto);
 
         if (resultado.Exito)
-            TempData["Exito"] = resultado.Mensaje;
-        else
-            TempData["Error"] = resultado.Mensaje;
+        {
+            return Ok(new { exito = true, mensaje = resultado.Mensaje });
+        }
 
-        return RedirectToAction(nameof(Index));
+        return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
 
-    // Anula/Elimina una entrada de compra y revierte el stock del insumo
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarEntrada(int id)
+    /// <summary>
+    /// HU-09: Elimina / anula una entrada de almacén y revierte el stock del insumo.
+    /// </summary>
+    [HttpDelete("entradas/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> EliminarEntrada(int id, [FromQuery] int usuarioId = UsuarioPropietarioPorDefecto)
     {
         if (id <= 0)
         {
-            TempData["Error"] = "Identificador de entrada no válido.";
-            return RedirectToAction(nameof(Index));
+            return BadRequest(new { exito = false, mensaje = "El identificador de la entrada no es válido." });
         }
 
-        var resultado = await _almacenService.EliminarEntradaAlmacenAsync(id, 1);
+        var resultado = await _almacenService.EliminarEntradaAlmacenAsync(id, usuarioId);
 
         if (resultado.Exito)
-            TempData["Exito"] = resultado.Mensaje;
-        else
-            TempData["Error"] = resultado.Mensaje;
+        {
+            return Ok(new { exito = true, mensaje = resultado.Mensaje });
+        }
 
-        return RedirectToAction(nameof(Index));
+        return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
 }
+

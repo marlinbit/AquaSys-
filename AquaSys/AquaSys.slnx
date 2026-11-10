@@ -10,7 +10,7 @@
     <Project Path="AquaSys.Infrastructure/AquaSys.Infrastructure.csproj" Id="5215a66e-f644-481c-ae2b-4b7c319177ed" />
   </Folder>
   <Folder Name="/TEST/">
-    <Project Path="TEST/AquaSys.Tests/AquaSys.Tests.csproj" Id="ed4321dc-1080-4585-9893-31ee1e0bcc17" />
+    <Project Path="AquaSys.Tests/AquaSys.Tests.csproj" Id="cf5449e0-ac96-4426-a46b-225ef1cb2719" />
   </Folder>
 </Solution>
 

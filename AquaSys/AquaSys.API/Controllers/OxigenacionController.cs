@@ -1,14 +1,18 @@
-﻿using AquaSys.Aplication.DTOs;
-using AquaSys.Aplication.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using AquaSys.Aplication.DTOs;
+using AquaSys.Aplication.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AquaSys.API.Controllers;
 
-public class OxigenacionController : Controller
+[ApiController]
+[Route("api/[controller]")]
+[Produces("application/json")]
+public class OxigenacionController : ControllerBase
 {
-    private const int UsuarioActivoId = 2; // Encargado de Crianza (temporal hasta HU-14)
-
+    private const int UsuarioActivoPorDefecto = 2; // Encargado de Crianza
     private readonly IOxigenacionAppService _oxigenacionService;
 
     public OxigenacionController(IOxigenacionAppService oxigenacionService)
@@ -16,35 +20,54 @@ public class OxigenacionController : Controller
         _oxigenacionService = oxigenacionService;
     }
 
-    // Bitácora de oxigenación e historial (HU-05)
-    [HttpGet]
-    public async Task<IActionResult> Index(FiltroHistorialOxigenacionDto filtro)
+    /// <summary>
+    /// HU-05: Obtiene el resumen del estado de oxigenación y alertas de los estanques.
+    /// </summary>
+    [HttpGet("resumen")]
+    [ProducesResponseType(typeof(List<EstanqueOxigenacionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerResumen()
     {
-        ViewBag.Estanques = await _oxigenacionService.ObtenerResumenEstanquesAsync();
-        ViewBag.Filtro = filtro;
-
-        var historial = await _oxigenacionService.ObtenerHistorialAsync(filtro);
-        return View(historial);
+        var resumen = await _oxigenacionService.ObtenerResumenEstanquesAsync();
+        return Ok(resumen);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Registrar(RegistrarChequeoOxigenacionDto dto)
+    /// <summary>
+    /// HU-05: Consulta el historial de chequeos de oxigenación y sopladores con filtros opcionales.
+    /// </summary>
+    [HttpGet("historial")]
+    [ProducesResponseType(typeof(List<ChequeoOxigenacionListadoDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerHistorial([FromQuery] FiltroHistorialOxigenacionDto filtro)
+    {
+        var historial = await _oxigenacionService.ObtenerHistorialAsync(filtro);
+        return Ok(historial);
+    }
+
+    /// <summary>
+    /// HU-05: Registra un nuevo chequeo de oxigenación y estado de sopladores (blowers).
+    /// </summary>
+    [HttpPost("chequeo")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RegistrarChequeo([FromBody] RegistrarChequeoOxigenacionDto dto)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Seleccione el estanque, el equipo y el estado del chequeo.";
-            return RedirectToAction(nameof(Index));
+            return BadRequest(ModelState);
         }
 
-        dto.UsuarioId = UsuarioActivoId;
+        if (dto.UsuarioId <= 0)
+        {
+            dto.UsuarioId = UsuarioActivoPorDefecto;
+        }
+
         var resultado = await _oxigenacionService.RegistrarChequeoAsync(dto);
 
         if (resultado.Exito)
-            TempData["Exito"] = resultado.Mensaje;
-        else
-            TempData["Error"] = resultado.Mensaje;
+        {
+            return StatusCode(StatusCodes.Status201Created, new { exito = true, mensaje = resultado.Mensaje });
+        }
 
-        return RedirectToAction(nameof(Index));
+        return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
 }
+
