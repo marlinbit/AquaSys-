@@ -183,6 +183,7 @@ builder.Services.AddScoped<IAlmacenService, AlmacenService>();
 builder.Services.AddScoped<IEstanqueAppService, EstanqueService>();
 builder.Services.AddScoped<IOxigenacionAppService, OxigenacionService>();
 builder.Services.AddScoped<ISiembraService, SiembraService>(); // HU-02
+builder.Services.AddScoped<IRespaldoSincronizacionService, RespaldoSincronizacionService>(); // HU-15
 
 // 5. Configuración de CORS para clientes/frontend
 builder.Services.AddCors(options =>
@@ -213,5 +214,35 @@ app.UseCors("AllowAll");
 app.UseAuthorization();
 
 app.MapControllers();
+
+// 7. HU-15: Verificación y aseguramiento de la tabla ColaSincronizacion en SQL Server local
+try
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AquaSysDbContext>();
+    dbContext.Database.ExecuteSqlRaw(@"
+        IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ColaSincronizacion')
+        BEGIN
+            CREATE TABLE [ColaSincronizacion] (
+                [Id] int NOT NULL IDENTITY,
+                [TransaccionGuid] uniqueidentifier NOT NULL,
+                [Modulo] nvarchar(60) NOT NULL,
+                [TipoOperacion] nvarchar(50) NOT NULL,
+                [PayloadJson] nvarchar(max) NOT NULL,
+                [FechaRegistroLocal] datetime2 NOT NULL,
+                [Sincronizado] bit NOT NULL,
+                [FechaSincronizacion] datetime2 NULL,
+                [DestinoSincronizacion] nvarchar(200) NULL,
+                CONSTRAINT [PK_ColaSincronizacion] PRIMARY KEY ([Id])
+            );
+            CREATE UNIQUE INDEX [IX_ColaSincronizacion_TransaccionGuid] ON [ColaSincronizacion] ([TransaccionGuid]);
+            CREATE INDEX [IX_ColaSincronizacion_Sincronizado] ON [ColaSincronizacion] ([Sincronizado]);
+        END
+    ");
+}
+catch
+{
+    // Omitir si la base de datos se inicializa en modo offline estricto
+}
 
 app.Run();
