@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Interfaces;
@@ -52,7 +54,14 @@ public class AlmacenController : ControllerBase
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            var errores = ObtenerErroresAmigables();
+            string mensaje = errores.Count switch
+            {
+                0 => "Los datos de la entrada al almacén no son válidos.",
+                1 => errores[0],
+                _ => $"Se encontraron {errores.Count} errores en la entrada: {string.Join(" | ", errores)}"
+            };
+            return BadRequest(new { exito = false, mensaje, errores });
         }
 
         if (dto.UsuarioPropietarioId <= 0)
@@ -84,14 +93,26 @@ public class AlmacenController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ModificarEntrada(int id, [FromBody] EditarEntradaAlmacenDto dto)
     {
-        if (id <= 0 || dto.Id != id)
+        if (id <= 0)
         {
-            return BadRequest(new { exito = false, mensaje = "El identificador de la ruta no coincide con el cuerpo de la solicitud." });
+            return BadRequest(new { exito = false, mensaje = "El identificador (id) de la entrada no es válido." });
+        }
+
+        if (!dto.Id.HasValue || dto.Id.Value != id)
+        {
+            return BadRequest(new { exito = false, mensaje = "El número de entrada en la ruta no coincide con el registro enviado a modificar." });
         }
 
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            var errores = ObtenerErroresAmigables();
+            string mensaje = errores.Count switch
+            {
+                0 => "Los datos para modificar la entrada al almacén no son válidos.",
+                1 => errores[0],
+                _ => $"Se encontraron {errores.Count} errores en la modificación: {string.Join(" | ", errores)}"
+            };
+            return BadRequest(new { exito = false, mensaje, errores });
         }
 
         if (dto.UsuarioPropietarioId <= 0)
@@ -106,6 +127,12 @@ public class AlmacenController : ControllerBase
             return Ok(new { exito = true, mensaje = resultado.Mensaje });
         }
 
+        if (resultado.Mensaje.Contains("no fue encontrada", StringComparison.OrdinalIgnoreCase) ||
+            resultado.Mensaje.Contains("no existe", StringComparison.OrdinalIgnoreCase))
+        {
+            return NotFound(new { exito = false, mensaje = resultado.Mensaje });
+        }
+
         return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
 
@@ -115,11 +142,13 @@ public class AlmacenController : ControllerBase
     [HttpDelete("entradas/{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> EliminarEntrada(int id, [FromQuery] int usuarioId = UsuarioPropietarioPorDefecto)
     {
         if (id <= 0)
         {
-            return BadRequest(new { exito = false, mensaje = "El identificador de la entrada no es válido." });
+            return BadRequest(new { exito = false, mensaje = "El número de entrada especificado no es válido." });
         }
 
         var resultado = await _almacenService.EliminarEntradaAlmacenAsync(id, usuarioId);
@@ -129,7 +158,27 @@ public class AlmacenController : ControllerBase
             return Ok(new { exito = true, mensaje = resultado.Mensaje });
         }
 
+        if (resultado.Mensaje.Contains("Acceso denegado", StringComparison.OrdinalIgnoreCase))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { exito = false, mensaje = resultado.Mensaje });
+        }
+
+        if (resultado.Mensaje.Contains("no se encontró", StringComparison.OrdinalIgnoreCase) ||
+            resultado.Mensaje.Contains("no fue encontrada", StringComparison.OrdinalIgnoreCase))
+        {
+            return NotFound(new { exito = false, mensaje = resultado.Mensaje });
+        }
+
         return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
-}
 
+    private List<string> ObtenerErroresAmigables()
+    {
+        return ModelState.Values
+            .SelectMany(v => v.Errors)
+            .Select(e => e.ErrorMessage)
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .Distinct()
+            .ToList();
+    }
+}

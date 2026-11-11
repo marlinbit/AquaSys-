@@ -53,7 +53,7 @@ public class UsuariosController : ControllerBase
     }
 
     /// <summary>
-    /// HU-14: Registra una nueva cuenta de usuario con rol asignado.
+    /// HU-14: Registra una nueva cuenta de usuario con rol asignado. Disfraza y valida todos los campos.
     /// </summary>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
@@ -62,23 +62,62 @@ public class UsuariosController : ControllerBase
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            var errores = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Distinct()
+                .ToList();
+
+            string mensaje = errores.Count switch
+            {
+                0 => "Los datos ingresados para el nuevo usuario no son válidos.",
+                1 => errores[0],
+                _ => $"Se encontraron {errores.Count} errores al registrar el usuario: {string.Join(" | ", errores)}"
+            };
+
+            return BadRequest(new { exito = false, mensaje, errores });
         }
 
-        string usuarioNormalizado = dto.NombreUsuario.Trim().ToLower();
+        if (string.IsNullOrWhiteSpace(dto.NombreCompleto) || dto.NombreCompleto.Trim().Length < 3)
+        {
+            return BadRequest(new { exito = false, mensaje = "Debe ingresar el nombre completo del trabajador (mínimo 3 caracteres)." });
+        }
+
+        string usuarioNormalizado = dto.NombreUsuario?.Trim().ToLower() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(usuarioNormalizado) || usuarioNormalizado.Length < 3)
+        {
+            return BadRequest(new { exito = false, mensaje = "Debe asignar un nombre de usuario para el inicio de sesión (mínimo 3 caracteres)." });
+        }
+
         bool existe = await _context.Usuarios.AnyAsync(u => u.NombreUsuario.ToLower() == usuarioNormalizado);
         if (existe)
         {
-            return BadRequest(new { exito = false, mensaje = $"El nombre de usuario '{dto.NombreUsuario}' ya está registrado." });
+            return BadRequest(new { exito = false, mensaje = $"El nombre de usuario '{dto.NombreUsuario?.Trim()}' ya está registrado. Por favor elija otro nombre." });
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.Rol))
+        {
+            return BadRequest(new { exito = false, mensaje = "Debe seleccionar un rol válido para el usuario ('Propietario / Administrador', 'Encargado de Crianza' o 'Encargada de Ventas')." });
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.Departamento))
+        {
+            return BadRequest(new { exito = false, mensaje = "Debe indicar el departamento de la granja al que pertenece el usuario." });
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.Password) || dto.Password.Length < 4)
+        {
+            return BadRequest(new { exito = false, mensaje = "La contraseña debe tener al menos 4 caracteres." });
         }
 
         string hash = HashPassword(dto.Password);
         var nuevoUsuario = new Usuario
         {
-            NombreCompleto = dto.NombreCompleto.Trim(),
-            NombreUsuario = dto.NombreUsuario.Trim(),
-            Rol = dto.Rol.Trim(),
-            Departamento = dto.Departamento.Trim(),
+            NombreCompleto = dto.NombreCompleto!.Trim(),
+            NombreUsuario = dto.NombreUsuario!.Trim(),
+            Rol = dto.Rol!.Trim(),
+            Departamento = dto.Departamento!.Trim(),
             PasswordHash = hash,
             AlgoritmoHash = "SHA-256",
             Activo = true,
@@ -109,19 +148,48 @@ public class UsuariosController : ControllerBase
     }
 
     /// <summary>
-    /// HU-14 / RNF-03: Desbloquea la cuenta de un usuario y restablece el contador de intentos fallidos.
+    /// HU-14 / RNF-03: Desbloquea la cuenta de un usuario. Solo el usuario 1 (Propietario principal) tiene autorización.
+    /// Valida además si el usuario ya se encuentra desbloqueado.
     /// </summary>
     [HttpPost("{id:int}/desbloquear")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DesbloquearUsuario(int id, [FromQuery] int administradorId = 1)
     {
+        // 1. Solo el usuario 1 (Propietario Don Ramón Santana) puede desbloquear
+        if (administradorId != 1)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                exito = false,
+                mensaje = "Acceso denegado: Solo el Propietario principal (Usuario #1 - Don Ramón Santana) tiene autorización para desbloquear cuentas."
+            });
+        }
+
+        if (id <= 0)
+        {
+            return BadRequest(new { exito = false, mensaje = "El identificador del usuario no es válido." });
+        }
+
         var usuario = await _context.Usuarios.FindAsync(id);
         if (usuario == null)
         {
-            return NotFound(new { exito = false, mensaje = $"Usuario con ID {id} no encontrado." });
+            return NotFound(new { exito = false, mensaje = $"El usuario con ID #{id} no existe en el sistema." });
         }
 
+        // 2. Si el usuario ya está desbloqueado, responder con mensaje amigable
+        if (!usuario.CuentaBloqueada)
+        {
+            return BadRequest(new
+            {
+                exito = false,
+                mensaje = $"La cuenta del usuario '{usuario.NombreUsuario}' ya se encuentra desbloqueada y lista para iniciar sesión."
+            });
+        }
+
+        // 3. Desbloquear usuario y restablecer intentos fallidos
         usuario.CuentaBloqueada = false;
         usuario.IntentosFallidosConsecutivos = 0;
         usuario.FechaHoraBloqueo = null;
@@ -135,12 +203,16 @@ public class UsuariosController : ControllerBase
             TipoOperacion = "DesbloqueoCuenta",
             EntidadAfectada = "Usuario",
             RegistroAfectadoId = usuario.Id,
-            DescripcionOperacion = $"El administrador desbloqueó la cuenta del usuario '{usuario.NombreUsuario}'."
+            DescripcionOperacion = $"El Propietario desbloqueó la cuenta del usuario '{usuario.NombreUsuario}' tras bloqueo de seguridad."
         });
 
         await _context.SaveChangesAsync();
 
-        return Ok(new { exito = true, mensaje = $"Cuenta del usuario '{usuario.NombreUsuario}' desbloqueada correctamente." });
+        return Ok(new
+        {
+            exito = true,
+            mensaje = $"La cuenta del usuario '{usuario.NombreUsuario}' ha sido desbloqueada exitosamente."
+        });
     }
 
     /// <summary>
@@ -148,33 +220,32 @@ public class UsuariosController : ControllerBase
     /// </summary>
     [HttpGet("auditoria")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ObtenerBitacoraAuditoria([FromQuery] int limite = 50)
+    public async Task<IActionResult> ObtenerAuditoria([FromQuery] int limite = 50)
     {
-        var logs = await _context.BitacorasAuditoria
-            .Include(b => b.Usuario)
+        var registros = await _context.BitacorasAuditoria
             .OrderByDescending(b => b.FechaHoraEvento)
-            .Take(limite)
+            .Take(Math.Min(limite, 200))
             .Select(b => new
             {
                 b.Id,
                 b.FechaHoraEvento,
+                b.UsuarioId,
+                b.RolUsuarioEnEvento,
                 b.Modulo,
                 b.TipoOperacion,
                 b.EntidadAfectada,
                 b.RegistroAfectadoId,
-                b.DescripcionOperacion,
-                b.EsInalterable,
-                Usuario = b.Usuario != null ? b.Usuario.NombreUsuario : "Sistema"
+                b.DescripcionOperacion
             })
             .ToListAsync();
 
-        return Ok(logs);
+        return Ok(registros);
     }
 
     private static string HashPassword(string password)
     {
-        using var sha = SHA256.Create();
-        var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
-        return Convert.ToBase64String(bytes);
+        using var sha256 = SHA256.Create();
+        byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+        return Convert.ToHexString(bytes);
     }
 }

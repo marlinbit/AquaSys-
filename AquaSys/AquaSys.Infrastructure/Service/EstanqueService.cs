@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -58,37 +58,39 @@ public class EstanqueService : IEstanqueAppService
 
     public async Task<(bool Exito, string Mensaje)> CambiarEstadoAsync(CambiarEstadoEstanqueDto dto)
     {
-        var estanque = await _context.Set<Estanque>().FirstOrDefaultAsync(e => e.Id == dto.EstanqueId);
+        if (!dto.EstanqueId.HasValue || dto.EstanqueId.Value <= 0)
+            return (false, "Debe seleccionar un estanque válido.");
+
+        var estanque = await _context.Set<Estanque>().FirstOrDefaultAsync(e => e.Id == dto.EstanqueId.Value);
         if (estanque == null)
-            return (false, "El estanque indicado no existe.");
+            return (false, "El estanque seleccionado no existe en el sistema.");
 
         var usuario = await _context.Set<Usuario>().FirstOrDefaultAsync(u => u.Id == dto.UsuarioId && u.Activo);
         if (usuario == null)
-            return (false, "El usuario que realiza la operación no es válido.");
+            return (false, "El usuario seleccionado no está activo o no tiene permisos para cambiar el estado del estanque.");
 
         var nuevoEstado = dto.NuevoEstado?.Trim();
 
         if (nuevoEstado != Disponible && nuevoEstado != Mantenimiento)
-            return (false, "Solo se puede cambiar manualmente a 'Disponible' o 'Mantenimiento'. El estado 'En cría' se asigna al registrar una siembra.");
+            return (false, "Estado no permitido. Solo se puede cambiar manualmente a 'Disponible' o 'Mantenimiento'. El estado 'En cría' se asigna al registrar una siembra.");
 
         if (estanque.Estado == nuevoEstado)
-            return (false, $"El estanque {estanque.Codigo} ya se encuentra en estado '{nuevoEstado}'.");
+            return (false, $"El estanque {estanque.Nombre ?? estanque.Codigo} ya se encuentra actualmente en estado '{nuevoEstado}'.");
 
         bool tieneLoteVigente = await _context.Set<Lote>()
             .AnyAsync(l => l.EstanqueId == estanque.Id && l.EstadoLote != LoteCerrado);
 
-        // Escenario 3: un estanque en cría no vuelve a Disponible hasta cerrar la cosecha del lote
+        // Si tiene lote vigente no puede pasar a Disponible ni a Mantenimiento
         if (nuevoEstado == Disponible && (estanque.Estado == EnCria || tieneLoteVigente))
-            return (false, $"El estanque {estanque.Codigo} tiene un lote vigente. No puede pasar a 'Disponible' hasta que se cierre la cosecha del lote.");
+            return (false, $"No se puede cambiar a 'Disponible': el estanque {estanque.Nombre ?? estanque.Codigo} tiene un lote de peces activo. Debe registrar la cosecha antes de liberarlo.");
 
         if (nuevoEstado == Mantenimiento)
         {
-            // Escenario 2: solo desde Disponible y sin peces
             if (estanque.Estado != Disponible || tieneLoteVigente)
-                return (false, $"Solo un estanque 'Disponible' y sin peces puede pasar a 'Mantenimiento'. {estanque.Codigo} está en '{estanque.Estado}'.");
+                return (false, $"No se puede enviar a mantenimiento: el estanque {estanque.Nombre ?? estanque.Codigo} se encuentra en '{estanque.Estado}' y contiene peces en cría.");
 
             if (string.IsNullOrWhiteSpace(dto.Motivo))
-                return (false, "Debe indicar el motivo del mantenimiento.");
+                return (false, "Debe indicar una explicación clara del motivo por el cual el estanque pasará a mantenimiento.");
         }
 
         var anterior = new { estanque.Estado, estanque.MotivoMantenimiento };
@@ -118,7 +120,7 @@ public class EstanqueService : IEstanqueAppService
             RegistroAfectadoId = estanque.Id,
             DescripcionOperacion = nuevoEstado == Mantenimiento
                 ? $"{estanque.Codigo} pasó de '{estadoAnterior}' a 'Mantenimiento'. Motivo: {estanque.MotivoMantenimiento}."
-                : $"{estanque.Codigo} pasó de '{estadoAnterior}' a 'Disponible' tras el mantenimiento.",
+                : $"{estanque.Codigo} pasó de '{estadoAnterior}' a 'Disponible' tras concluir el mantenimiento.",
             ValoresAnterioresJson = JsonSerializer.Serialize(anterior),
             ValoresNuevosJson = JsonSerializer.Serialize(new { estanque.Estado, estanque.MotivoMantenimiento }),
             EsInalterable = true
@@ -127,7 +129,7 @@ public class EstanqueService : IEstanqueAppService
         await _context.SaveChangesAsync();
 
         return (true, nuevoEstado == Mantenimiento
-            ? $"{estanque.Codigo} pasó a Mantenimiento. Quedan bloqueadas las nuevas siembras en este estanque."
-            : $"{estanque.Codigo} está nuevamente Disponible.");
+            ? $"El estanque {estanque.Codigo} pasó a Mantenimiento. Quedan bloqueadas las nuevas siembras hasta su reactivación."
+            : $"El estanque {estanque.Codigo} se encuentra ahora Disponible para una nueva siembra.");
     }
 }

@@ -1,20 +1,21 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace AquaSys.Aplication.DTOs;
 
 public class RegistrarChequeoOxigenacionDto
 {
-    [Range(1, int.MaxValue)]
-    public int EstanqueId { get; set; }
+    [Required(ErrorMessage = "Debe seleccionar el estanque que fue supervisado.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un estanque válido.")]
+    public int? EstanqueId { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Debe seleccionar el estado operativo ('Óptimo / Flujo continuo' o 'Alerta / Anomalía').")]
     public string EstadoOperativo { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessage = "Debe seleccionar el equipo supervisado ('Soplador (Blower)', 'Aireador / Paleta de difusión' o 'Flujo general').")]
     public string EquipoSupervisado { get; set; } = string.Empty;
 
-    [MaxLength(500)]
+    [MaxLength(500, ErrorMessage = "La observación no puede superar los 500 caracteres.")]
     public string? Observacion { get; set; }
 
     public int UsuarioId { get; set; }

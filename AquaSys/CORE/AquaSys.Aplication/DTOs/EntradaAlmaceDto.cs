@@ -5,66 +5,71 @@ namespace AquaSys.Aplication.DTOs;
 
 public class CrearEntradaAlmacenDto
 {
-    [Required(ErrorMessage = "Debe seleccionar un insumo o alimento.")]
+    [Required(ErrorMessage = "Debe seleccionar un insumo o alimento válido.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un insumo o alimento válido.")]
     public int? InsumoId { get; set; }
 
-    [Required(ErrorMessage = "La fecha de entrada es obligatoria.")]
-    public DateTime FechaEntrada { get; set; } = DateTime.Now;
+    [Required(ErrorMessage = "Debe indicar una fecha de entrada válida.")]
+    public DateTime? FechaEntrada { get; set; } = DateTime.Now;
 
-    [Required(ErrorMessage = "Seleccione el tipo de entrada.")]
+    [Required(ErrorMessage = "Debe seleccionar el tipo de entrada ('Alimento por Quintales' o 'Insumo Sanitario / Desparasitante').")]
     public string TipoEntrada { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Debe seleccionar una etapa de alimento válida (Iniciador, Crecimiento o Engorde). No se puede dejar vacía.")]
     public string? EtapaAlimento { get; set; }
 
-    [Required(ErrorMessage = "Ingrese la cantidad comprada.")]
-    [Range(0.01, 100000, ErrorMessage = "La cantidad debe ser mayor a 0.")]
+    [Required(ErrorMessage = "Debe ingresar una cantidad válida en quintales o libras mayor a cero.")]
+    [Range(0.01, 100000, ErrorMessage = "La cantidad de quintales debe ser mayor a 0 y un número válido.")]
     public decimal? CantidadQuintales { get; set; }
 
-    [Required(ErrorMessage = "Ingrese el costo unitario.")]
-    [Range(0.01, 1000000, ErrorMessage = "El costo unitario debe ser mayor a 0.")]
+    [Required(ErrorMessage = "Debe ingresar un costo unitario válido mayor a cero.")]
+    [Range(0.01, 1000000, ErrorMessage = "El costo unitario debe ser mayor a 0 y un valor monetario válido.")]
     public decimal? CostoUnitario { get; set; }
 
-    [MaxLength(150)]
+    [Required(ErrorMessage = "Debe indicar el nombre del proveedor o suplidor.")]
+    [MaxLength(150, ErrorMessage = "El nombre del proveedor no puede superar los 150 caracteres.")]
     public string? Proveedor { get; set; }
 
-    [MaxLength(50)]
+    [MaxLength(50, ErrorMessage = "El número de factura o referencia no puede superar los 50 caracteres.")]
     public string? NumeroFacturaReferencia { get; set; }
 
-    [Required]
-    public int UsuarioPropietarioId { get; set; }
+    public int UsuarioPropietarioId { get; set; } = 1;
 }
 
 public class EditarEntradaAlmacenDto
 {
-    [Required]
-    public int Id { get; set; }
+    [Required(ErrorMessage = "El identificador (id) de la entrada es obligatorio.")]
+    [Range(1, int.MaxValue, ErrorMessage = "El identificador de la entrada debe ser un número válido mayor a cero.")]
+    public int? Id { get; set; }
 
-    [Required(ErrorMessage = "Debe seleccionar un insumo o alimento.")]
-    public int InsumoId { get; set; }
+    [Required(ErrorMessage = "Debe seleccionar un insumo o alimento válido.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un insumo o alimento válido.")]
+    public int? InsumoId { get; set; }
 
-    [Required(ErrorMessage = "La fecha de entrada es obligatoria.")]
-    public DateTime FechaEntrada { get; set; } = DateTime.Now;
+    [Required(ErrorMessage = "Debe indicar una fecha de entrada válida.")]
+    public DateTime? FechaEntrada { get; set; } = DateTime.Now;
 
-    [Required(ErrorMessage = "Seleccione el tipo de entrada.")]
+    [Required(ErrorMessage = "Debe seleccionar un tipo de entrada válido ('Alimento por Quintales' o 'Insumo Sanitario / Desparasitante').")]
     public string TipoEntrada { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Debe seleccionar una etapa de alimento válida (Iniciador, Crecimiento o Engorde). No puede dejar este campo vacío.")]
     public string? EtapaAlimento { get; set; }
 
-    [Required(ErrorMessage = "Ingrese la cantidad.")]
-    [Range(0.01, 100000, ErrorMessage = "La cantidad debe ser mayor a 0.")]
-    public decimal CantidadQuintales { get; set; }
+    [Required(ErrorMessage = "Debe ingresar una cantidad válida en quintales o libras mayor a cero.")]
+    [Range(0.01, 100000, ErrorMessage = "La cantidad de quintales debe ser mayor a 0 y un número válido.")]
+    public decimal? CantidadQuintales { get; set; }
 
-    [Required(ErrorMessage = "Ingrese el costo unitario.")]
-    [Range(0.01, 1000000, ErrorMessage = "El costo unitario debe ser mayor a 0.")]
-    public decimal CostoUnitario { get; set; }
+    [Required(ErrorMessage = "Debe ingresar un costo unitario válido mayor a cero.")]
+    [Range(0.01, 1000000, ErrorMessage = "El costo unitario debe ser mayor a 0 y un valor monetario válido.")]
+    public decimal? CostoUnitario { get; set; }
 
-    [MaxLength(150)]
+    [Required(ErrorMessage = "Debe indicar el nombre del proveedor o suplidor.")]
+    [MaxLength(150, ErrorMessage = "El nombre del proveedor no puede superar los 150 caracteres.")]
     public string? Proveedor { get; set; }
 
-    [MaxLength(50)]
+    [MaxLength(50, ErrorMessage = "El número de factura o referencia no puede superar los 50 caracteres.")]
     public string? NumeroFacturaReferencia { get; set; }
 
-    [Required]
     public int UsuarioPropietarioId { get; set; } = 1;
 }
 

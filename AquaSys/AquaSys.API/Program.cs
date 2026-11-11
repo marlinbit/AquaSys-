@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using AquaSys.Aplication.Interfaces;
 using AquaSys.Infrastructure.Data;
 using AquaSys.Infrastructure.Services;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +15,137 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Inyección de controladores Web API
 builder.Services.AddControllers();
+
+// 1.1 Configuración global de respuesta para errores de validación de ModelState (Disfrazar y enmascarar errores técnicos)
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var erroresAmigables = new List<string>();
+
+        foreach (var (key, value) in context.ModelState)
+        {
+            foreach (var error in value.Errors)
+            {
+                string raw = error.ErrorMessage ?? string.Empty;
+                string cleanKey = key.TrimStart('$', '.');
+
+                string amigable;
+                if (raw.Contains("For 'id'", StringComparison.OrdinalIgnoreCase) ||
+                    raw.Contains("'id':", StringComparison.OrdinalIgnoreCase) ||
+                    cleanKey.Equals("id", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "El identificador (id) de la entrada es obligatorio y debe ser un número válido.";
+                }
+                else if (cleanKey.Equals("CantidadQuintales", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe ingresar una cantidad válida en quintales o libras mayor a cero.";
+                }
+                else if (cleanKey.Equals("CostoUnitario", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe ingresar un costo unitario válido mayor a cero.";
+                }
+                else if (cleanKey.Equals("TipoEntrada", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe seleccionar un tipo de entrada válido ('Alimento por Quintales' o 'Insumo Sanitario / Desparasitante').";
+                }
+                else if (cleanKey.Equals("EtapaAlimento", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe seleccionar una etapa de alimento válida (Iniciador, Crecimiento o Engorde). No se puede dejar vacía.";
+                }
+                else if (cleanKey.Equals("FechaEntrada", StringComparison.OrdinalIgnoreCase) ||
+                         raw.Contains("System.DateTime", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar una fecha de entrada válida.";
+                }
+                else if (cleanKey.Equals("Proveedor", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar el nombre del proveedor o suplidor.";
+                }
+                else if (cleanKey.Equals("InsumoId", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe seleccionar un insumo o alimento válido.";
+                }
+                else if (cleanKey.Equals("EstanqueId", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe seleccionar un estanque válido.";
+                }
+                else if (cleanKey.Equals("NuevoEstado", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe seleccionar un estado válido para el estanque ('Disponible' o 'Mantenimiento').";
+                }
+                else if (cleanKey.Equals("Motivo", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar el motivo del mantenimiento.";
+                }
+                else if (cleanKey.Equals("EstadoOperativo", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar el estado operativo de la oxigenación ('Óptimo / Flujo continuo' o 'Alerta / Anomalía').";
+                }
+                else if (cleanKey.Equals("EquipoSupervisado", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe seleccionar el equipo supervisado ('Soplador (Blower)', 'Aireador / Paleta de difusión' o 'Flujo general').";
+                }
+                else if (cleanKey.Equals("NombreCompleto", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe ingresar el nombre completo del trabajador o usuario.";
+                }
+                else if (cleanKey.Equals("NombreUsuario", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe ingresar un nombre de usuario para el inicio de sesión.";
+                }
+                else if (cleanKey.Equals("Rol", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe seleccionar un rol válido para el usuario.";
+                }
+                else if (cleanKey.Equals("Departamento", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar el departamento de la granja al que pertenece el usuario.";
+                }
+                else if (cleanKey.Equals("Password", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe asignar una contraseña o clave de acceso de al menos 4 caracteres.";
+                }
+                else if (raw.Contains("could not be converted", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = $"El valor proporcionado para '{cleanKey}' no tiene un formato válido.";
+                }
+                else if (raw.Contains("is required", StringComparison.OrdinalIgnoreCase) ||
+                         raw.Contains("Required field is not provided", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = $"El campo '{cleanKey}' es obligatorio.";
+                }
+                else if (!string.IsNullOrWhiteSpace(raw))
+                {
+                    amigable = raw;
+                }
+                else
+                {
+                    amigable = $"Dato inválido en '{cleanKey}'.";
+                }
+
+                if (!erroresAmigables.Contains(amigable))
+                {
+                    erroresAmigables.Add(amigable);
+                }
+            }
+        }
+
+        string mensajeConsolidado = erroresAmigables.Count switch
+        {
+            0 => "Los datos enviados en la solicitud no son válidos.",
+            1 => erroresAmigables[0],
+            _ => $"Se encontraron {erroresAmigables.Count} errores en la solicitud: {string.Join(" | ", erroresAmigables)}"
+        };
+
+        return new BadRequestObjectResult(new
+        {
+            exito = false,
+            mensaje = mensajeConsolidado,
+            errores = erroresAmigables
+        });
+    };
+});
 
 // 2. Configuración de Swagger / OpenAPI con Swashbuckle
 builder.Services.AddEndpointsApiExplorer();

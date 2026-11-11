@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Interfaces;
@@ -23,7 +25,6 @@ public class EstanquesController : ControllerBase
     /// <summary>
     /// HU-01: Obtiene la lista y estado operativo de los 5 estanques de geomembrana.
     /// </summary>
-    /// <returns>Listado de estanques con su capacidad y estado actual.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(List<EstanqueResumenDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenerEstanques()
@@ -44,7 +45,7 @@ public class EstanquesController : ControllerBase
         var estanque = estanques.Find(e => e.Id == id);
         if (estanque == null)
         {
-            return NotFound(new { exito = false, mensaje = $"Estanque con ID {id} no fue encontrado." });
+            return NotFound(new { exito = false, mensaje = $"El estanque #{id} no existe en el sistema." });
         }
 
         return Ok(estanque);
@@ -53,7 +54,6 @@ public class EstanquesController : ControllerBase
     /// <summary>
     /// HU-01: Cambia el estado operativo de un estanque (Disponible, En cría, Mantenimiento).
     /// </summary>
-    /// <param name="dto">Datos del cambio de estado y motivo en caso de mantenimiento.</param>
     [HttpPost("cambiar-estado")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -61,7 +61,21 @@ public class EstanquesController : ControllerBase
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            var errores = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Distinct()
+                .ToList();
+
+            string mensaje = errores.Count switch
+            {
+                0 => "Los datos enviados para el cambio de estado del estanque no son válidos.",
+                1 => errores[0],
+                _ => $"Se encontraron {errores.Count} errores al cambiar el estado del estanque: {string.Join(" | ", errores)}"
+            };
+
+            return BadRequest(new { exito = false, mensaje, errores });
         }
 
         if (dto.UsuarioId <= 0)
@@ -79,4 +93,3 @@ public class EstanquesController : ControllerBase
         return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
 }
-

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -94,29 +94,58 @@ public class OxigenacionService : IOxigenacionAppService
 
     public async Task<(bool Exito, string Mensaje)> RegistrarChequeoAsync(RegistrarChequeoOxigenacionDto dto)
     {
-        var estanque = await _context.Set<Estanque>().FirstOrDefaultAsync(e => e.Id == dto.EstanqueId);
-        if (estanque == null)
-            return (false, "El estanque indicado no existe.");
+        var errores = new List<string>();
+
+        if (!dto.EstanqueId.HasValue || dto.EstanqueId.Value <= 0)
+        {
+            errores.Add("Debe seleccionar el estanque que fue supervisado.");
+        }
+
+        Estanque? estanque = null;
+        if (dto.EstanqueId.HasValue && dto.EstanqueId.Value > 0)
+        {
+            estanque = await _context.Set<Estanque>().FirstOrDefaultAsync(e => e.Id == dto.EstanqueId.Value);
+            if (estanque == null)
+            {
+                errores.Add("El estanque seleccionado no existe en el sistema.");
+            }
+        }
 
         var usuario = await _context.Set<Usuario>().FirstOrDefaultAsync(u => u.Id == dto.UsuarioId && u.Activo);
         if (usuario == null)
-            return (false, "El usuario que realiza el chequeo no es válido.");
+        {
+            errores.Add("El usuario que realiza el chequeo no es válido o está inactivo.");
+        }
 
-        if (dto.EstadoOperativo != Optimo && dto.EstadoOperativo != Alerta)
-            return (false, "Seleccione el estado del chequeo: 'Óptimo / Flujo continuo' o 'Alerta / Anomalía'.");
+        if (string.IsNullOrWhiteSpace(dto.EstadoOperativo) || (dto.EstadoOperativo != Optimo && dto.EstadoOperativo != Alerta))
+        {
+            errores.Add("Debe seleccionar el estado operativo ('Óptimo / Flujo continuo' o 'Alerta / Anomalía').");
+        }
 
-        if (!EquiposValidos.Contains(dto.EquipoSupervisado))
-            return (false, "Seleccione el equipo supervisado.");
+        if (string.IsNullOrWhiteSpace(dto.EquipoSupervisado) || !EquiposValidos.Contains(dto.EquipoSupervisado.Trim()))
+        {
+            errores.Add("Debe seleccionar un equipo supervisado válido ('Soplador (Blower)', 'Aireador / Paleta de difusión' o 'Flujo general').");
+        }
 
         bool esOptimo = dto.EstadoOperativo == Optimo;
         var observacion = string.IsNullOrWhiteSpace(dto.Observacion) ? null : dto.Observacion.Trim();
 
-        // Escenario 2: una anomalía exige observación
         if (!esOptimo && observacion == null)
-            return (false, "Debe describir la anomalía (baja presión o falla) en la observación.");
+        {
+            errores.Add("Debe describir detalladamente la anomalía (baja presión o falla) en el campo de observación.");
+        }
+
+        if (errores.Count > 0)
+        {
+            string mensajeConsolidado = errores.Count == 1
+                ? errores[0]
+                : $"Se encontraron {errores.Count} errores en el chequeo de oxigenación: {string.Join(" | ", errores)}";
+
+            return (false, mensajeConsolidado);
+        }
 
         var loteVigenteId = await _context.Set<Lote>()
-            .Where(l => l.EstanqueId == estanque.Id && l.EstadoLote != LoteCerrado)
+            .Where(l => l.EstanqueId == estanque!.Id && l.EstadoLote != LoteCerrado)
             .OrderByDescending(l => l.FechaSiembra)
             .Select(l => (int?)l.Id)
             .FirstOrDefaultAsync();
@@ -126,7 +155,7 @@ public class OxigenacionService : IOxigenacionAppService
         {
             var registro = new RegistroOxigenacion
             {
-                EstanqueId = estanque.Id,
+                EstanqueId = estanque!.Id,
                 LoteId = loteVigenteId,
                 FechaHoraChequeo = DateTime.Now,
                 EstadoOperativo = dto.EstadoOperativo,
@@ -134,14 +163,12 @@ public class OxigenacionService : IOxigenacionAppService
                 FlujoAireContinuo = esOptimo,
                 DestacarAlertaRojaEnPanel = !esOptimo,
                 ObservacionIncidencia = observacion,
-                UsuarioResponsableId = usuario.Id,
+                UsuarioResponsableId = usuario!.Id,
                 FechaCreacion = DateTime.Now,
                 Sincronizado = false
             };
             _context.Set<RegistroOxigenacion>().Add(registro);
 
-            // La alerta del estanque refleja el último chequeo registrado
-            var alertaAnterior = estanque.AlertaOxigenacionActiva;
             estanque.AlertaOxigenacionActiva = !esOptimo;
             estanque.FechaUltimaModificacion = DateTime.Now;
             estanque.Sincronizado = false;
@@ -153,29 +180,25 @@ public class OxigenacionService : IOxigenacionAppService
                 FechaHoraEvento = DateTime.Now,
                 UsuarioId = usuario.Id,
                 RolUsuarioEnEvento = usuario.Rol,
-                Modulo = "Oxigenación y Blowers",
-                TipoOperacion = "ChequeoOxigenacion",
+                Modulo = "Oxigenación y Sopladores",
+                TipoOperacion = "RegistroChequeo",
                 EntidadAfectada = nameof(RegistroOxigenacion),
                 RegistroAfectadoId = registro.Id,
-                DescripcionOperacion = esOptimo
-                    ? $"Chequeo óptimo de '{dto.EquipoSupervisado}' en {estanque.Codigo}."
-                    : $"Anomalía en '{dto.EquipoSupervisado}' de {estanque.Codigo}: {observacion}",
-                ValoresAnterioresJson = JsonSerializer.Serialize(new { AlertaOxigenacionActiva = alertaAnterior }),
-                ValoresNuevosJson = JsonSerializer.Serialize(new { AlertaOxigenacionActiva = !esOptimo, dto.EstadoOperativo }),
+                DescripcionOperacion = $"Chequeo en {estanque.Codigo} ({dto.EquipoSupervisado}): Estado {dto.EstadoOperativo}. {(esOptimo ? "Flujo continuo normal." : $"Alerta registrada: {observacion}.")}",
                 EsInalterable = true
             });
-            await _context.SaveChangesAsync();
 
+            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
             return (true, esOptimo
-                ? $"Chequeo de {estanque.Codigo} guardado: estado óptimo."
-                : $"Anomalía registrada en {estanque.Codigo}. El estanque quedó marcado en rojo en el panel.");
+                ? $"Chequeo registrado con éxito. El estanque {estanque.Codigo} se mantiene en estado Óptimo."
+                : $"Alerta registrada para el estanque {estanque.Codigo}. Se ha encendido la advertencia en el panel.");
         }
         catch (Exception ex)
         {
             await transaction.RollbackAsync();
-            return (false, $"No se pudo guardar el chequeo: {ex.Message}");
+            return (false, $"Error al guardar el chequeo de oxigenación: {ex.Message}");
         }
     }
 }

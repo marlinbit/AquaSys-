@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Interfaces;
@@ -52,7 +54,21 @@ public class OxigenacionController : ControllerBase
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            var errores = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Distinct()
+                .ToList();
+
+            string mensajeConsolidado = errores.Count switch
+            {
+                0 => "Los datos enviados para el chequeo de oxigenación no son válidos.",
+                1 => errores[0],
+                _ => $"Se encontraron {errores.Count} errores en el chequeo de oxigenación: {string.Join(" | ", errores)}"
+            };
+
+            return BadRequest(new { exito = false, mensaje = mensajeConsolidado, errores });
         }
 
         if (dto.UsuarioId <= 0)
@@ -70,4 +86,3 @@ public class OxigenacionController : ControllerBase
         return BadRequest(new { exito = false, mensaje = resultado.Mensaje });
     }
 }
-
