@@ -28,6 +28,7 @@ namespace AquaSys.Infrastructure.Data
         public DbSet<ReporteRentabilidadCiclo> ReportesRentabilidad => Set<ReporteRentabilidadCiclo>();
         public DbSet<BitacoraAuditoria> BitacorasAuditoria => Set<BitacoraAuditoria>();
         public DbSet<RespaldoDatos> RespaldosDatos => Set<RespaldoDatos>();
+        public DbSet<RegistroColaSincronizacion> ColaSincronizacion => Set<RegistroColaSincronizacion>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -65,6 +66,15 @@ namespace AquaSys.Infrastructure.Data
             });
 
             modelBuilder.Ignore<LoteSiembra>();
+            modelBuilder.Ignore<HistorialRespaldo>();
+
+            // HU-15: Configuración de tabla de cola de sincronización con índice de idempotencia
+            modelBuilder.Entity<RegistroColaSincronizacion>(entity =>
+            {
+                entity.ToTable("ColaSincronizacion");
+                entity.HasIndex(c => c.TransaccionGuid).IsUnique();
+                entity.HasIndex(c => c.Sincronizado);
+            });
 
             // Seed inicial de datos esenciales
             SeedInitialData(modelBuilder);
