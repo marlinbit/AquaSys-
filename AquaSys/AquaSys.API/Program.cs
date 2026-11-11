@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AquaSys.API.Middleware;
 using AquaSys.Aplication.Interfaces;
+using AquaSys.Aplication.Services;
 using AquaSys.Infrastructure.Data;
 using AquaSys.Infrastructure.Services;
 using Microsoft.AspNetCore.Builder;
@@ -43,7 +45,25 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                 }
                 else if (cleanKey.Equals("CostoUnitario", StringComparison.OrdinalIgnoreCase))
                 {
-                    amigable = "Debe ingresar un costo unitario válido mayor a cero.";
+                    amigable = raw.Contains("5.00", StringComparison.OrdinalIgnoreCase) || raw.Contains("8.00", StringComparison.OrdinalIgnoreCase)
+                        ? "El costo unitario por alevín debe estar estrictamente entre RD$5.00 y RD$8.00."
+                        : "Debe ingresar un costo unitario válido mayor a cero.";
+                }
+                else if (cleanKey.Equals("CantidadSembrada", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "La cantidad sembrada debe estar entre 1 y 10,000 alevines.";
+                }
+                else if (cleanKey.Equals("VerificacionLlenadoAgua", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe confirmar la verificación previa del llenado adecuado de agua.";
+                }
+                else if (cleanKey.Equals("VerificacionOxigenacion", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe confirmar la verificación previa del sistema de oxigenación.";
+                }
+                else if (cleanKey.Equals("ConfirmarAlertaDensidad", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe confirmar explícitamente la alerta de sobredensidad.";
                 }
                 else if (cleanKey.Equals("TipoEntrada", StringComparison.OrdinalIgnoreCase))
                 {
@@ -54,9 +74,10 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                     amigable = "Debe seleccionar una etapa de alimento válida (Iniciador, Crecimiento o Engorde). No se puede dejar vacía.";
                 }
                 else if (cleanKey.Equals("FechaEntrada", StringComparison.OrdinalIgnoreCase) ||
+                         cleanKey.Equals("FechaInicio", StringComparison.OrdinalIgnoreCase) ||
                          raw.Contains("System.DateTime", StringComparison.OrdinalIgnoreCase))
                 {
-                    amigable = "Debe indicar una fecha de entrada válida.";
+                    amigable = "Debe indicar una fecha válida.";
                 }
                 else if (cleanKey.Equals("Proveedor", StringComparison.OrdinalIgnoreCase))
                 {
@@ -142,6 +163,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
         {
             exito = false,
             mensaje = mensajeConsolidado,
+            datos = (object?)null,
             errores = erroresAmigables
         });
     };
@@ -160,6 +182,7 @@ builder.Services.AddScoped<IAlmacenAppService, AlmacenService>();
 builder.Services.AddScoped<IAlmacenService, AlmacenService>();
 builder.Services.AddScoped<IEstanqueAppService, EstanqueService>();
 builder.Services.AddScoped<IOxigenacionAppService, OxigenacionService>();
+builder.Services.AddScoped<ISiembraService, SiembraService>(); // HU-02
 
 // 5. Configuración de CORS para clientes/frontend
 builder.Services.AddCors(options =>
@@ -173,6 +196,9 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// 5.1 Middleware global de enmascaramiento de excepciones (Exception Masking)
+app.UseMiddleware<ErrorMaskingMiddleware>();
 
 // 6. Pipeline HTTP: Habilitar Swagger siempre como punto de entrada de la API
 app.UseSwagger();
