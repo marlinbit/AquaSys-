@@ -52,6 +52,20 @@ namespace AquaSys.Infrastructure.Data
                 .HasForeignKey<ReporteRentabilidadCiclo>(r => r.LoteId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // HU-02: Configuración Fluent API de precisión monetaria decimal(12,2) para Lote / Siembra (RNF-04, RNF-05)
+            modelBuilder.Entity<Lote>(entity =>
+            {
+                entity.ToTable("Lotes");
+                entity.Property(l => l.CostoUnitarioAlevin).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(l => l.CostoTotalInicialAlevines).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(l => l.ConsumoAcumuladoAlimentoLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(l => l.CostoAcumuladoAlimento).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(l => l.CostoAcumuladoSanitario).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(l => l.BiomasaComercialDisponibleLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+            });
+
+            modelBuilder.Ignore<LoteSiembra>();
+
             // Seed inicial de datos esenciales
             SeedInitialData(modelBuilder);
         }
