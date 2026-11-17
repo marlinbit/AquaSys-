@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -79,5 +79,25 @@ public class Lote : BaseEntity
     public virtual ICollection<Cosecha> Cosechas { get; set; } = new List<Cosecha>();
     public virtual ICollection<Venta> Ventas { get; set; } = new List<Venta>();
     public virtual ReporteRentabilidadCiclo? ReporteRentabilidad { get; set; }
+
+    // Métodos de dominio (HU-03 / RN-04)
+    public void AcumularConsumoAlimento(decimal librasServidas, decimal costoImputado)
+    {
+        if (librasServidas <= 0)
+        {
+            throw new InvalidOperationException("La cantidad de libras servidas debe ser mayor a cero.");
+        }
+
+        ConsumoAcumuladoAlimentoLibras = Math.Round(ConsumoAcumuladoAlimentoLibras + librasServidas, 2);
+        CostoAcumuladoAlimento = Math.Round(CostoAcumuladoAlimento + (costoImputado > 0 ? costoImputado : 0.00m), 2);
+        FechaUltimaModificacion = DateTime.Now;
+        Sincronizado = false;
+    }
+
+    public int CalcularDiasEdad(DateTime fecha)
+    {
+        int dias = (int)(fecha.Date - FechaSiembra.Date).TotalDays;
+        return dias < 0 ? 1 : dias + 1; // Día 1 es el día inicial de siembra
+    }
 }
 

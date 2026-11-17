@@ -68,6 +68,17 @@ namespace AquaSys.Infrastructure.Data
             modelBuilder.Ignore<LoteSiembra>();
             modelBuilder.Ignore<HistorialRespaldo>();
 
+            // HU-03: Configuración Fluent API de precisión decimal(12,2) para RegistroAlimentacion (RNF-04, RNF-05)
+            modelBuilder.Entity<RegistroAlimentacion>(entity =>
+            {
+                entity.ToTable("RegistrosAlimentacion");
+                entity.Property(r => r.NumeroMedidasVasito).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(r => r.EquivalenteVasitoLibrasAplicado).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(r => r.RacionSugeridaLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(r => r.CantidadLibrasServidas).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(r => r.CostoRacionImputado).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+            });
+
             // HU-15: Configuración de tabla de cola de sincronización con índice de idempotencia
             modelBuilder.Entity<RegistroColaSincronizacion>(entity =>
             {

@@ -83,9 +83,22 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                 {
                     amigable = "Debe indicar el nombre del proveedor o suplidor.";
                 }
-                else if (cleanKey.Equals("InsumoId", StringComparison.OrdinalIgnoreCase))
+                else if (cleanKey.Equals("InsumoId", StringComparison.OrdinalIgnoreCase) ||
+                         cleanKey.Equals("InsumoAlimentoId", StringComparison.OrdinalIgnoreCase))
                 {
                     amigable = "Debe seleccionar un insumo o alimento válido.";
+                }
+                else if (cleanKey.Equals("CantidadLibras", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe ingresar una cantidad válida en libras mayor a cero.";
+                }
+                else if (cleanKey.Equals("NumeroMedidasVasito", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe ingresar un número válido de medidas (vasitos) mayor a cero.";
+                }
+                else if (cleanKey.Equals("HorarioToma", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar un horario válido para la toma de alimento.";
                 }
                 else if (cleanKey.Equals("EstanqueId", StringComparison.OrdinalIgnoreCase))
                 {
@@ -183,6 +196,7 @@ builder.Services.AddScoped<IAlmacenService, AlmacenService>();
 builder.Services.AddScoped<IEstanqueAppService, EstanqueService>();
 builder.Services.AddScoped<IOxigenacionAppService, OxigenacionService>();
 builder.Services.AddScoped<ISiembraService, SiembraService>(); // HU-02
+builder.Services.AddScoped<IAlimentacionService, AlimentacionService>(); // HU-03
 builder.Services.AddScoped<IRespaldoSincronizacionService, RespaldoSincronizacionService>(); // HU-15
 
 // 5. Configuración de CORS para clientes/frontend

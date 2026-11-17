@@ -44,5 +44,28 @@ namespace AquaSys.Domain.Entities;
     public string IndicacionOperativa { get; set; } = string.Empty;
 
     public bool Activa { get; set; } = true;
+
+    /// <summary>
+    /// Determina la etapa técnica, el tipo de alimento y la dosis recomendada según los días transcurridos desde la siembra (RN-04).
+    /// </summary>
+    public static (string Etapa, string TipoAlimentoRequerido, decimal RacionSugerida, bool AplicaVasito) DeterminarPautaSegunEdad(int diasEdad)
+    {
+        if (diasEdad <= 21)
+        {
+            decimal racion = diasEdad <= 7 ? 0.75m : 1.50m;
+            string etapa = diasEdad <= 7
+                ? "Semana 1 (Etapa inicial)"
+                : (diasEdad <= 14 ? "Semana 2 (Etapa inicial)" : "Etapa inicial (Días 15-21)");
+            return (etapa, "Iniciador", racion, true);
+        }
+        else if (diasEdad <= 59)
+        {
+            return ("Transición Crecimiento (Días 22-59)", "Crecimiento", 5.00m, false);
+        }
+        else
+        {
+            return ("Régimen Intensivo Engorde (Día 60+)", "Engorde", 20.00m, false);
+        }
+    }
 }
 

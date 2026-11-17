@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -58,5 +58,30 @@ public class Insumo : BaseEntity
     public virtual ICollection<EntradaAlmacen> EntradasAlmacen { get; set; } = new List<EntradaAlmacen>();
     public virtual ICollection<RegistroAlimentacion> ConsumosAlimentacion { get; set; } = new List<RegistroAlimentacion>();
     public virtual ICollection<AplicacionSanitaria> ConsumosSanitarios { get; set; } = new List<AplicacionSanitaria>();
+
+    // Métodos de dominio (HU-03 / RN-05)
+    public bool TieneStockSuficiente(decimal librasRequeridas)
+    {
+        return StockActualLibras >= librasRequeridas;
+    }
+
+    public void DescontarStockLibras(decimal librasADescontar, decimal librasPorQuintal = 100.00m)
+    {
+        if (librasADescontar <= 0)
+        {
+            throw new InvalidOperationException("La cantidad de libras a descontar debe ser mayor a cero.");
+        }
+
+        if (StockActualLibras < librasADescontar)
+        {
+            throw new InvalidOperationException($"Existencias insuficientes en bodega: El insumo '{NombreProducto}' cuenta con {StockActualLibras:N2} lb disponibles ({StockActualQuintales:N2} qq), pero se intentó descontar {librasADescontar:N2} lb.");
+        }
+
+        StockActualLibras = Math.Round(StockActualLibras - librasADescontar, 2);
+        StockActualQuintales = Math.Round(StockActualLibras / librasPorQuintal, 2);
+        AlertaStockCriticoActiva = StockActualLibras < UmbralMinimoLibras;
+        FechaUltimaModificacion = DateTime.Now;
+        Sincronizado = false;
+    }
 }
 
