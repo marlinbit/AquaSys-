@@ -3,15 +3,16 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 using AquaSys.Aplication.Result;
+using AquaSys.Domain.Exceptions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
 namespace AquaSys.API.Middleware;
 
 /// <summary>
-/// Middleware global para enmascaramiento estricto de excepciones (Exception Masking).
-/// Garantiza que jamás se filtren detalles de SqlException, DbUpdateException, nombres de tablas,
-/// restricciones de llaves foráneas ni StackTrace hacia Swagger UI o clientes externos.
+/// Middleware global para manejo homogéneo de excepciones de dominio y enmascaramiento de errores técnicos.
+/// Si se lanza una DomainException, responde automáticamente con HTTP 400/404 y el mensaje de negocio.
+/// Si ocurre un error de infraestructura o base de datos, enmascara el detalle devolviendo HTTP 500.
 /// </summary>
 public class ErrorMaskingMiddleware
 {
@@ -30,14 +31,37 @@ public class ErrorMaskingMiddleware
         {
             await _next(context);
         }
+        catch (DomainException dex)
+        {
+            _logger.LogWarning("Infracción de regla de dominio capturada [{CodigoError}]: {Mensaje}", dex.CodigoError, dex.Message);
+            await HandleDomainExceptionAsync(context, dex);
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Excepción no controlada interceptada en el pipeline HTTP para la ruta {Path}", context.Request.Path);
-            await HandleExceptionAsync(context);
+            _logger.LogError(ex, "Excepción técnica no controlada interceptada en el pipeline HTTP para la ruta {Path}", context.Request.Path);
+            await HandleTechnicalExceptionAsync(context);
         }
     }
 
-    private static Task HandleExceptionAsync(HttpContext context)
+    private static Task HandleDomainExceptionAsync(HttpContext context, DomainException dex)
+    {
+        context.Response.ContentType = "application/json";
+        int statusCode = dex is EntidadNoEncontradaException ? StatusCodes.Status404NotFound : StatusCodes.Status400BadRequest;
+        context.Response.StatusCode = statusCode;
+
+        var respuesta = Resultado.DesdeExcepcion(dex);
+
+        var opciones = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = false
+        };
+
+        var json = JsonSerializer.Serialize(respuesta, opciones);
+        return context.Response.WriteAsync(json);
+    }
+
+    private static Task HandleTechnicalExceptionAsync(HttpContext context)
     {
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = StatusCodes.Status500InternalServerError;
@@ -45,6 +69,8 @@ public class ErrorMaskingMiddleware
         var respuesta = new Resultado
         {
             Exito = false,
+            CodigoEstado = StatusCodes.Status500InternalServerError,
+            CodigoError = "ERR-500",
             Mensaje = "Ocurrió un error interno al procesar la operación en la base de datos. Por favor, verifique los datos o contacte al administrador.",
             Datos = null,
             Errores = new List<string>
@@ -63,4 +89,3 @@ public class ErrorMaskingMiddleware
         return context.Response.WriteAsync(json);
     }
 }
-
