@@ -161,7 +161,6 @@ public class SanidadService : ISanidadService
                 CostoTratamientoImputado = costoImputado,
                 Observaciones = dto.Observaciones?.Trim(),
                 UsuarioOperarioId = usuario.Id,
-                Activo = true,
                 FechaCreacion = DateTime.Now
             };
 
@@ -172,13 +171,12 @@ public class SanidadService : ISanidadService
             {
                 FechaHoraEvento = DateTime.Now,
                 UsuarioId = usuario.Id,
+                RolUsuarioEnEvento = usuario.Rol,
                 Modulo = ModuloSanidad,
-                Accion = "Registro de Tratamiento Sanitario",
-                EntidadAfectada = "AplicacionSanitaria",
-                DetalleOperacion = $"Aplicación de {dto.DosisAplicada:N2} lb de '{insumo.NombreProducto}' en {estanque.Nombre} ({lote.CodigoLote}). Anomalía: {dto.TipoAnomaliaDetectada}. Síntoma: {dto.SintomaObservado}. Costo: RD${costoImputado:N2}.",
-                Exitoso = true,
-                TipoOperacion = "Inserción",
-                DescripcionOperacion = "Tratamiento sanitario con descuento en almacén"
+                TipoOperacion = "AplicacionSanitaria",
+                EntidadAfectada = nameof(AplicacionSanitaria),
+                DescripcionOperacion = $"Tratamiento sanitario aplicado en estanque {estanque.Nombre} ({estanque.Codigo}), Lote: {lote.CodigoLote}. Insumo: '{insumo.NombreProducto}', Dosis: {dto.DosisAplicada:N2} lb. Síntoma: {dto.SintomaObservado}. Costo imputado: RD${costoImputado:N2}.",
+                EsInalterable = true
             };
 
             _context.BitacorasAuditoria.Add(auditoria);
@@ -238,7 +236,7 @@ public class SanidadService : ISanidadService
                 .Include(a => a.Lote)
                 .Include(a => a.InsumoSanitario)
                 .Include(a => a.UsuarioOperario)
-                .Where(a => a.Activo);
+                .AsQueryable();
 
             if (estanqueId.HasValue && estanqueId.Value > 0)
             {
@@ -321,7 +319,7 @@ public class SanidadService : ISanidadService
                 .Include(a => a.Estanque)
                 .Include(a => a.InsumoSanitario)
                 .Include(a => a.UsuarioOperario)
-                .Where(a => a.LoteId == loteId && a.Activo)
+                .Where(a => a.LoteId == loteId)
                 .OrderBy(a => a.FechaHoraAplicacion) // Cronológico para trazabilidad histórica
                 .Select(a => new AplicacionSanitariaDetalleDto
                 {
@@ -412,11 +410,11 @@ public class SanidadService : ISanidadService
             .Include(a => a.InsumoSanitario)
             .Include(a => a.Lote)
             .Include(a => a.Estanque)
-            .FirstOrDefaultAsync(a => a.Id == id && a.Activo);
+            .FirstOrDefaultAsync(a => a.Id == id);
 
         if (aplicacion == null)
         {
-            return Resultado.NoEncontrado($"No se encontró la aplicación sanitaria #{id} o ya se encuentra anulada.");
+            return Resultado.NoEncontrado($"No se encontró la aplicación sanitaria #{id}.");
         }
 
         var usuario = await _context.Usuarios.FindAsync(usuarioId);
@@ -436,24 +434,21 @@ public class SanidadService : ISanidadService
             // Restar costo al lote
             aplicacion.Lote.CostoAcumuladoSanitario = Math.Max(0, aplicacion.Lote.CostoAcumuladoSanitario - aplicacion.CostoTratamientoImputado);
 
-            // Desactivar aplicación
-            aplicacion.Activo = false;
-            aplicacion.Observaciones = string.IsNullOrWhiteSpace(aplicacion.Observaciones)
-                ? $"[ANULADO por {usuario.NombreCompleto}]: {motivoAnulacion}"
-                : $"{aplicacion.Observaciones} | [ANULADO por {usuario.NombreCompleto}]: {motivoAnulacion}";
+            // Eliminar registro de aplicación
+            _context.AplicacionesSanitarias.Remove(aplicacion);
 
             // Registrar en auditoría
             _context.BitacorasAuditoria.Add(new BitacoraAuditoria
             {
                 FechaHoraEvento = DateTime.Now,
                 UsuarioId = usuario.Id,
+                RolUsuarioEnEvento = usuario.Rol,
                 Modulo = ModuloSanidad,
-                Accion = "Anulación de Tratamiento Sanitario",
-                EntidadAfectada = "AplicacionSanitaria",
-                DetalleOperacion = $"Anulación de tratamiento #{id} en {aplicacion.Estanque.Codigo}. Se reintegraron {aplicacion.DosisAplicada:N2} lb de '{aplicacion.InsumoSanitario.NombreProducto}'. Motivo: {motivoAnulacion}.",
-                Exitoso = true,
-                TipoOperacion = "Modificación",
-                DescripcionOperacion = "Reversión de tratamiento sanitario"
+                TipoOperacion = "ReversionSanitaria",
+                EntidadAfectada = nameof(AplicacionSanitaria),
+                RegistroAfectadoId = id,
+                DescripcionOperacion = $"Anulación de tratamiento #{id} en estanque '{aplicacion.Estanque.Codigo}'. Se reintegraron {aplicacion.DosisAplicada:N2} lb de '{aplicacion.InsumoSanitario.NombreProducto}'. Motivo: {motivoAnulacion}.",
+                EsInalterable = true
             });
 
             await _context.SaveChangesAsync();
