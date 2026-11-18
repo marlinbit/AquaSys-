@@ -53,6 +53,22 @@ public static class MensajesDominio
     public static string FactorConversionQuintales =>
         "Factor de conversión oficial: 1 quintal (qq) equivale exactamente a 100 libras (lb) (RN-05).";
 
+    // RN-06: Aplicaciones Sanitarias y Desparasitantes
+    public static string SintomaObservadoObligatorio =>
+        "Debe indicar obligatoriamente la descripción del síntoma o signo de estrés observado en los peces (RN-06).";
+
+    public static string EstanqueAfectadoObligatorio =>
+        "Debe seleccionar obligatoriamente el estanque afectado para registrar la aplicación sanitaria (RN-06).";
+
+    public static string DosisSanitariaInvalida =>
+        "La dosis del desparasitante o insumo sanitario debe ser una cantidad positiva mayor a cero (RN-06).";
+
+    public static string InsumoNoSanitario(string nombre) =>
+        $"El producto '{nombre}' no pertenece a la categoría de insumos sanitarios o desparasitantes (RN-06).";
+
+    public static string EstanqueSinLoteEnCria(string codigo) =>
+        $"No se puede aplicar tratamiento sanitario en el estanque {codigo} porque no tiene un lote activo en cría (RN-06).";
+
     // Entidades no encontradas
     public static string EstanqueNoEncontrado(int id) =>
         $"El estanque #{id} no existe en los registros de la piscigranja.";

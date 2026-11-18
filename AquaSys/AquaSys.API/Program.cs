@@ -198,6 +198,7 @@ builder.Services.AddScoped<IOxigenacionAppService, OxigenacionService>();
 builder.Services.AddScoped<ISiembraService, SiembraService>(); // HU-02
 builder.Services.AddScoped<IAlimentacionService, AlimentacionService>(); // HU-03
 builder.Services.AddScoped<IDosificacionService, DosificacionService>(); // HU-04
+builder.Services.AddScoped<ISanidadService, SanidadService>(); // HU-06
 builder.Services.AddScoped<IRespaldoSincronizacionService, RespaldoSincronizacionService>(); // HU-15
 
 // 5. Configuración de CORS para clientes/frontend
