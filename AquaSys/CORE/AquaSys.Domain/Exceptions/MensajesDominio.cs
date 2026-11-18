@@ -1,0 +1,65 @@
+namespace AquaSys.Domain.Exceptions;
+
+/// <summary>
+/// Catálogo centralizado de mensajes homogéneos y reutilizables de la capa de Dominio en AquaSys.
+/// Garantiza consistencia en toda la aplicación y facilita la emisión de excepciones y respuestas estructuradas.
+/// </summary>
+public static class MensajesDominio
+{
+    // RN-01: Capacidad de Estanques
+    public static string EstanqueCapacidadExcedida(int cantidad, int maximo = 10000) =>
+        $"La cantidad ingresada ({cantidad:N0}) supera la capacidad física máxima instalada de {maximo:N0} tilapias por estanque (RN-01).";
+
+    public static string EstanqueSobredensidadAdvertencia(int cantidad) =>
+        $"La cantidad ingresada ({cantidad:N0}) supera la densidad estándar recomendada de 3,000 alevines. Requiere confirmación explícita (RN-01).";
+
+    // RN-02: Verificaciones previas
+    public static string EstanqueNoDisponibleParaSiembra(string codigo, string estadoActual) =>
+        $"El estanque {codigo} no está disponible para siembra. Su estado actual es '{estadoActual}' (RN-02).";
+
+    public static string VerificacionPreviaFaltante(bool faltaAgua, bool faltaOxigeno)
+    {
+        if (faltaAgua && faltaOxigeno)
+            return "Debe confirmar obligatoriamente la verificación de llenado de agua y el chequeo previo de oxigenación antes de sembrar (RN-02).";
+        if (faltaAgua)
+            return "Debe confirmar obligatoriamente la verificación previa de llenado de agua en el estanque (RN-02).";
+        return "Debe confirmar obligatoriamente el chequeo previo de oxigenación óptima antes de sembrar (RN-02).";
+    }
+
+    // RN-03: Costo de alevines
+    public static string CostoAlevinFueraDeRango(decimal costo, decimal min = 5.0m, decimal max = 8.0m) =>
+        $"El costo unitario por alevín (RD${costo:N2}) debe ubicarse estrictamente en el rango oficial de RD${min:N2} a RD${max:N2} (RN-03).";
+
+    // RN-04: Dosificación y Oxigenación
+    public static string OxigenoCritico(decimal nivel, decimal umbral = 4.0m) =>
+        $"Nivel crítico de oxígeno detectado: {nivel:N2} mg/L (umbral de seguridad: {umbral:N2} mg/L). Alerta roja activada obligatoriamente (RN-04).";
+
+    public static string DosificacionInvalida(int diasEdad, string razon) =>
+        $"La dosificación para el lote con {diasEdad} días de edad no es válida: {razon} (RN-04).";
+
+    public static string PautaSugeridaDetalle(string etapa, decimal racion, string alimento) =>
+        $"Pauta sugerida ({etapa}): {racion:N2} lb de alimento {alimento} suministradas cada 2 horas (RN-04).";
+
+    public static string AlertaCambioEtapaDia22 =>
+        "¡Notificación de cambio de pauta (Día 22)! El lote inicia la etapa de transición a alimento Crecimiento: 5.00 lb por toma cada 2 horas (RN-04).";
+
+    public static string AlertaCambioEtapaDia60 =>
+        "¡Notificación de cambio de pauta (Día 60)! El lote entra en régimen intensivo de Engorde: 20.00 a 25.00 lb por toma cada 2 horas (RN-04).";
+
+    // RN-05: Inventario y Conversión
+    public static string StockInsuficiente(string insumo, decimal solicitado, decimal disponible) =>
+        $"Existencias insuficientes en almacén para '{insumo}'. Solicitado: {solicitado:N2} lb; Disponible: {disponible:N2} lb. Debe registrar primero la entrada de quintales (RN-05).";
+
+    public static string FactorConversionQuintales =>
+        "Factor de conversión oficial: 1 quintal (qq) equivale exactamente a 100 libras (lb) (RN-05).";
+
+    // Entidades no encontradas
+    public static string EstanqueNoEncontrado(int id) =>
+        $"El estanque #{id} no existe en los registros de la piscigranja.";
+
+    public static string LoteNoActivo(string estanque) =>
+        $"El estanque {estanque} no tiene un lote activo en ciclo de cría actualmente.";
+
+    public static string InsumoNoEncontrado(int id) =>
+        $"El insumo #{id} no existe en el catálogo de almacén.";
+}

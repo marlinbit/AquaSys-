@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
+using AquaSys.API.Controllers.Common;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
 using AquaSys.Aplication.Services;
@@ -10,10 +10,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AquaSys.API.Controllers;
 
-[ApiController]
+/// <summary>
+/// HU-03: Controlador para el registro diario de raciones de alimentación y descuento automático en almacén (RN-04, RN-05).
+/// Hereda de BaseApiController para 'aterrizar' de forma genérica los resultados (TResult) en respuestas HTTP estandarizadas.
+/// </summary>
 [Route("api/[controller]")]
-[Produces("application/json")]
-public class AlimentacionController : ControllerBase
+public class AlimentacionController : BaseApiController
 {
     private const int UsuarioCrianzaPorDefecto = 2; // Encargado de Crianza
     private readonly IAlimentacionService _alimentacionService;
@@ -46,7 +48,7 @@ public class AlimentacionController : ControllerBase
                 1 => errores[0],
                 _ => $"Se encontraron {errores.Count} errores en la solicitud de alimentación: {string.Join(" | ", errores)}"
             };
-            return BadRequest(Resultado<RacionDetalleDto>.Falla(mensaje, errores));
+            return AterrizarRespuesta(Resultado<RacionDetalleDto>.Falla(mensaje, errores));
         }
 
         if (dto.UsuarioId <= 0)
@@ -55,18 +57,7 @@ public class AlimentacionController : ControllerBase
         }
 
         var resultado = await _alimentacionService.RegistrarRacionAsync(dto);
-
-        if (resultado.Exito)
-        {
-            return StatusCode(StatusCodes.Status201Created, resultado);
-        }
-
-        if (resultado.Mensaje.Contains("Acceso denegado", StringComparison.OrdinalIgnoreCase))
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, resultado);
-        }
-
-        return BadRequest(resultado);
+        return AterrizarRespuesta(resultado, StatusCodes.Status201Created);
     }
 
     /// <summary>
@@ -80,7 +71,7 @@ public class AlimentacionController : ControllerBase
         [FromQuery] DateTime? fecha)
     {
         var resultado = await _alimentacionService.ObtenerHistorialRacionesAsync(estanqueId, loteId, fecha);
-        return Ok(resultado);
+        return AterrizarRespuesta(resultado);
     }
 
     /// <summary>
@@ -93,11 +84,13 @@ public class AlimentacionController : ControllerBase
     {
         if (estanqueId <= 0)
         {
-            return BadRequest(Resultado<List<RacionDetalleDto>>.Falla("El identificador del estanque debe ser un número entero mayor a cero."));
+            return AterrizarRespuesta(Resultado<List<RacionDetalleDto>>.Falla(
+                "El identificador del estanque debe ser un número entero mayor a cero.",
+                codigoEstado: StatusCodes.Status400BadRequest));
         }
 
         var resultado = await _alimentacionService.ObtenerRacionesPorEstanqueAsync(estanqueId, fecha);
-        return Ok(resultado);
+        return AterrizarRespuesta(resultado);
     }
 
     /// <summary>
@@ -110,11 +103,13 @@ public class AlimentacionController : ControllerBase
     {
         if (loteId <= 0)
         {
-            return BadRequest(Resultado<List<RacionDetalleDto>>.Falla("El identificador del lote debe ser un número entero mayor a cero."));
+            return AterrizarRespuesta(Resultado<List<RacionDetalleDto>>.Falla(
+                "El identificador del lote debe ser un número entero mayor a cero.",
+                codigoEstado: StatusCodes.Status400BadRequest));
         }
 
         var resultado = await _alimentacionService.ObtenerRacionesPorLoteAsync(loteId);
-        return Ok(resultado);
+        return AterrizarRespuesta(resultado);
     }
 
     /// <summary>
@@ -127,16 +122,13 @@ public class AlimentacionController : ControllerBase
     {
         if (estanqueId <= 0)
         {
-            return BadRequest(Resultado<ConsumoAcumuladoEstanqueDto>.Falla("El identificador del estanque debe ser mayor a cero."));
+            return AterrizarRespuesta(Resultado<ConsumoAcumuladoEstanqueDto>.Falla(
+                "El identificador del estanque debe ser mayor a cero.",
+                codigoEstado: StatusCodes.Status400BadRequest));
         }
 
         var resultado = await _alimentacionService.ObtenerConsumoAcumuladoAsync(estanqueId);
-        if (resultado.Exito)
-        {
-            return Ok(resultado);
-        }
-
-        return NotFound(resultado);
+        return AterrizarRespuesta(resultado);
     }
 
     /// <summary>
@@ -150,16 +142,13 @@ public class AlimentacionController : ControllerBase
     {
         if (estanqueId <= 0)
         {
-            return BadRequest(Resultado<PautaSugeridaDto>.Falla("El identificador del estanque debe ser mayor a cero."));
+            return AterrizarRespuesta(Resultado<PautaSugeridaDto>.Falla(
+                "El identificador del estanque debe ser mayor a cero.",
+                codigoEstado: StatusCodes.Status400BadRequest));
         }
 
         var resultado = await _alimentacionService.ObtenerPautaSugeridaAsync(estanqueId);
-        if (resultado.Exito)
-        {
-            return Ok(resultado);
-        }
-
-        return NotFound(resultado);
+        return AterrizarRespuesta(resultado);
     }
 
     /// <summary>
@@ -177,13 +166,16 @@ public class AlimentacionController : ControllerBase
     {
         if (id <= 0 || dto.Id != id)
         {
-            return BadRequest(Resultado<RacionDetalleDto>.Falla("El identificador de la ruta no coincide con el identificador del cuerpo de la solicitud."));
+            return AterrizarRespuesta(Resultado<RacionDetalleDto>.Falla(
+                "El identificador de la ruta no coincide con el identificador del cuerpo de la solicitud.",
+                codigoEstado: StatusCodes.Status400BadRequest));
         }
 
         if (!ModelState.IsValid)
         {
             var errores = ObtenerErroresValidacion();
-            return BadRequest(Resultado<RacionDetalleDto>.Falla("Datos de actualización inválidos.", errores));
+            return AterrizarRespuesta(Resultado<RacionDetalleDto>.Falla(
+                "Datos de actualización inválidos.", errores, StatusCodes.Status400BadRequest));
         }
 
         if (dto.UsuarioId <= 0)
@@ -192,23 +184,7 @@ public class AlimentacionController : ControllerBase
         }
 
         var resultado = await _alimentacionService.ActualizarRacionAsync(dto);
-
-        if (resultado.Exito)
-        {
-            return Ok(resultado);
-        }
-
-        if (resultado.Mensaje.Contains("Acceso denegado", StringComparison.OrdinalIgnoreCase))
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, resultado);
-        }
-
-        if (resultado.Mensaje.Contains("No se encontró", StringComparison.OrdinalIgnoreCase))
-        {
-            return NotFound(resultado);
-        }
-
-        return BadRequest(resultado);
+        return AterrizarRespuesta(resultado);
     }
 
     /// <summary>
@@ -226,37 +202,12 @@ public class AlimentacionController : ControllerBase
     {
         if (id <= 0)
         {
-            return BadRequest(Resultado.Falla("El identificador de la ración debe ser mayor a cero."));
+            return AterrizarRespuesta(Resultado.Falla(
+                "El identificador de la ración debe ser mayor a cero.",
+                codigoEstado: StatusCodes.Status400BadRequest));
         }
 
         var resultado = await _alimentacionService.EliminarRacionAsync(id, usuarioId);
-
-        if (resultado.Exito)
-        {
-            return Ok(resultado);
-        }
-
-        if (resultado.Mensaje.Contains("Acceso denegado", StringComparison.OrdinalIgnoreCase))
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, resultado);
-        }
-
-        if (resultado.Mensaje.Contains("No se encontró", StringComparison.OrdinalIgnoreCase))
-        {
-            return NotFound(resultado);
-        }
-
-        return BadRequest(resultado);
-    }
-
-    private List<string> ObtenerErroresValidacion()
-    {
-        return ModelState.Values
-            .SelectMany(v => v.Errors)
-            .Select(e => e.ErrorMessage)
-            .Where(m => !string.IsNullOrWhiteSpace(m))
-            .Distinct()
-            .ToList();
+        return AterrizarRespuesta(resultado);
     }
 }
-
