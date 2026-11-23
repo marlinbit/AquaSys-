@@ -69,6 +69,31 @@ public static class MensajesDominio
     public static string EstanqueSinLoteEnCria(string codigo) =>
         $"No se puede aplicar tratamiento sanitario en el estanque {codigo} porque no tiene un lote activo en cría (RN-06).";
 
+    // RN-07: Muestreo Biométrico y Peso Promedio (HU-07)
+    public static string AvisoPesoInsuficiente =>
+        "ADVERTENCIA: El lote aún está por debajo del peso comercial mínimo (0.50 lb). Se clasificaría como rechazo si se cosecha hoy (RN-07).";
+
+    public static string AvisoPesoOptimo =>
+        "El peso promedio calculado está dentro del rango comercial óptimo (0.50 a 1.25 lb) para cosecha y venta (RN-07).";
+
+    public static string AvisoPesoSuperior =>
+        "AVISO: El lote supera el rango comercial óptimo (1.25 lb). Se encuentra en tamaño superior o jumbo (RN-07).";
+
+    public static string MuestraPecesInvalida =>
+        "La cantidad de peces pesados en la muestra debe ser un número entero mayor a cero (RN-07).";
+
+    public static string PesoConjuntoInvalido =>
+        "El peso conjunto de la muestra debe ser una cantidad en libras mayor a cero (RN-07).";
+
+    public static string MuestraSuperaPoblacion(int muestra, int poblacion) =>
+        $"La cantidad de peces en la muestra ({muestra:N0}) no puede superar la población viva estimada del lote ({poblacion:N0}) (RN-07).";
+
+    public static string EstanqueSinLoteParaMuestreo(string codigo) =>
+        $"No se puede registrar el muestreo biométrico en el estanque {codigo} porque no tiene un lote activo en cría (HU-07).";
+
+    public static string PecesDevueltosVivosConfirmacion =>
+        "Los peces de la muestra fueron devueltos vivos al agua. La población del lote se mantiene intacta (HU-07).";
+
     // Entidades no encontradas
     public static string EstanqueNoEncontrado(int id) =>
         $"El estanque #{id} no existe en los registros de la piscigranja.";

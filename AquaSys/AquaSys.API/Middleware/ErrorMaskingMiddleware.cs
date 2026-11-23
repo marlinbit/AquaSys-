@@ -71,11 +71,11 @@ public class ErrorMaskingMiddleware
             Exito = false,
             CodigoEstado = StatusCodes.Status500InternalServerError,
             CodigoError = "ERR-500",
-            Mensaje = "Ocurrió un error interno al procesar la operación en la base de datos. Por favor, verifique los datos o contacte al administrador.",
+            Mensaje = "Ocurrió un inconveniente al procesar la solicitud en el servidor local de la granja. La operación fue cancelada de forma segura.",
             Datos = null,
             Errores = new List<string>
             {
-                "No se pudo completar la operación debido a un error interno del servidor."
+                "No se pudo completar la operación debido a un inconveniente interno en el servidor."
             }
         };
 

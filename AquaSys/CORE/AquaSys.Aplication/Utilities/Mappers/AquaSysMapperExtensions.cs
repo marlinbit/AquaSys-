@@ -62,4 +62,59 @@ public static class AquaSysMapperExtensions
             NombreResponsable = reg.UsuarioResponsable?.NombreCompleto ?? "Supervisor"
         };
     }
+
+    public static string ObtenerClasificacionComercial(decimal pesoPromedioLb)
+    {
+        if (pesoPromedioLb < MuestreoBiometrico.PesoComercialMinimoLb)
+        {
+            return "Bajo peso comercial / Clasifica como rechazo (< 0.50 lb)";
+        }
+        if (pesoPromedioLb <= MuestreoBiometrico.PesoComercialMaximoLb)
+        {
+            return "Rango comercial óptimo (0.50 a 1.25 lb)";
+        }
+        return "Superior al rango comercial estándar (> 1.25 lb)";
+    }
+
+    public static string ObtenerMensajeEvaluacion(decimal pesoPromedioLb)
+    {
+        if (pesoPromedioLb < MuestreoBiometrico.PesoComercialMinimoLb)
+        {
+            return "ADVERTENCIA: El lote aún está por debajo del peso comercial mínimo (0.50 lb). Se clasificaría como rechazo si se cosecha hoy.";
+        }
+        if (pesoPromedioLb <= MuestreoBiometrico.PesoComercialMaximoLb)
+        {
+            return "El peso promedio calculado está dentro del rango comercial óptimo (0.50 a 1.25 lb) para cosecha y venta.";
+        }
+        return "AVISO: El lote supera el rango comercial estándar (1.25 lb). Se encuentra en categoría superior o jumbo.";
+    }
+
+    public static MuestreoBiometricoDetalleDto ToDetalleDto(this MuestreoBiometrico m, int? poblacionActual = null)
+    {
+        return new MuestreoBiometricoDetalleDto
+        {
+            Id = m.Id,
+            EstanqueId = m.EstanqueId,
+            CodigoEstanque = m.Estanque?.Codigo ?? string.Empty,
+            NombreEstanque = m.Estanque?.Nombre ?? string.Empty,
+            LoteId = m.LoteId,
+            CodigoLote = m.Lote?.CodigoLote ?? string.Empty,
+            FechaMuestreo = m.FechaMuestreo,
+            DiasEdadLote = m.DiasEdadLote,
+            NumeroPecesMuestra = m.NumeroPecesMuestra,
+            PesoConjuntoMuestraLibras = m.PesoConjuntoMuestraLibras,
+            PesoPromedioUnitarioLibras = m.PesoPromedioUnitarioLibras,
+            DentroRangoComercialOptimo = m.DentroRangoComercialOptimo,
+            AlertaPesoInsuficiente = m.AlertaPesoInsuficiente,
+            ClasificacionComercial = ObtenerClasificacionComercial(m.PesoPromedioUnitarioLibras),
+            MensajeEvaluacion = ObtenerMensajeEvaluacion(m.PesoPromedioUnitarioLibras),
+            GananciaPesoRespectoAnteriorLb = m.GananciaPesoRespectoAnteriorLb,
+            PecesDevueltosVivosAlAgua = m.PecesDevueltosVivosAlAgua,
+            PoblacionActualLote = poblacionActual ?? m.Lote?.PoblacionActualEstimada ?? 0,
+            Observaciones = m.Observaciones,
+            UsuarioOperarioId = m.UsuarioOperarioId,
+            NombreOperario = m.UsuarioOperario?.NombreCompleto ?? "Encargado de Crianza",
+            FechaRegistro = m.FechaCreacion
+        };
+    }
 }

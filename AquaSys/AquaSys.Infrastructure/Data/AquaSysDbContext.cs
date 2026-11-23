@@ -79,6 +79,15 @@ namespace AquaSys.Infrastructure.Data
                 entity.Property(r => r.CostoRacionImputado).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
             });
 
+            // HU-07: Configuración Fluent API de precisión decimal(12,2) para MuestreoBiometrico (RNF-04, RNF-05)
+            modelBuilder.Entity<MuestreoBiometrico>(entity =>
+            {
+                entity.ToTable("MuestreosBiometricos");
+                entity.Property(m => m.PesoConjuntoMuestraLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(m => m.PesoPromedioUnitarioLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+                entity.Property(m => m.GananciaPesoRespectoAnteriorLb).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
+            });
+
             // HU-15: Configuración de tabla de cola de sincronización con índice de idempotencia
             modelBuilder.Entity<RegistroColaSincronizacion>(entity =>
             {

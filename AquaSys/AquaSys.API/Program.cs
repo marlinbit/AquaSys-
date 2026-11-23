@@ -33,7 +33,15 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                 string cleanKey = key.TrimStart('$', '.');
 
                 string amigable;
-                if (raw.Contains("For 'id'", StringComparison.OrdinalIgnoreCase) ||
+                if (cleanKey.Equals("dto", StringComparison.OrdinalIgnoreCase) ||
+                    cleanKey.Equals("model", StringComparison.OrdinalIgnoreCase) ||
+                    cleanKey.Equals("body", StringComparison.OrdinalIgnoreCase) ||
+                    raw.Contains("The dto field is required", StringComparison.OrdinalIgnoreCase) ||
+                    raw.Contains("field 'dto'", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "El cuerpo de la solicitud no puede estar vacío. Debe enviar los datos del registro.";
+                }
+                else if (raw.Contains("For 'id'", StringComparison.OrdinalIgnoreCase) ||
                     raw.Contains("'id':", StringComparison.OrdinalIgnoreCase) ||
                     cleanKey.Equals("id", StringComparison.OrdinalIgnoreCase))
                 {
@@ -95,6 +103,14 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                 else if (cleanKey.Equals("NumeroMedidasVasito", StringComparison.OrdinalIgnoreCase))
                 {
                     amigable = "Debe ingresar un número válido de medidas (vasitos) mayor a cero.";
+                }
+                else if (cleanKey.Equals("NumeroPecesMuestra", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar la cantidad de peces capturados en la muestra (número entero mayor a cero).";
+                }
+                else if (cleanKey.Equals("PesoConjuntoMuestraLibras", StringComparison.OrdinalIgnoreCase))
+                {
+                    amigable = "Debe indicar el peso conjunto total de la muestra en libras (valor positivo mayor a cero).";
                 }
                 else if (cleanKey.Equals("HorarioToma", StringComparison.OrdinalIgnoreCase))
                 {
@@ -199,6 +215,7 @@ builder.Services.AddScoped<ISiembraService, SiembraService>(); // HU-02
 builder.Services.AddScoped<IAlimentacionService, AlimentacionService>(); // HU-03
 builder.Services.AddScoped<IDosificacionService, DosificacionService>(); // HU-04
 builder.Services.AddScoped<ISanidadService, SanidadService>(); // HU-06
+builder.Services.AddScoped<IMuestreoBiometricoService, MuestreoBiometricoService>(); // HU-07
 builder.Services.AddScoped<IRespaldoSincronizacionService, RespaldoSincronizacionService>(); // HU-15
 
 // 5. Configuración de CORS para clientes/frontend
