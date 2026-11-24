@@ -94,6 +94,34 @@ public static class MensajesDominio
     public static string PecesDevueltosVivosConfirmacion =>
         "Los peces de la muestra fueron devueltos vivos al agua. La población del lote se mantiene intacta (HU-07).";
 
+    // HU-08: Cosecha final y clasificación de biomasa (RN-07)
+    public static string EstanqueSinLoteParaCosecha(string codigo) =>
+        $"No se puede registrar la cosecha en el estanque {codigo} porque no tiene un lote activo en ciclo de cría (HU-08).";
+
+    public static string LoteYaCerradoParaCosecha(string codigoLote) =>
+        $"El lote {codigoLote} ya se encuentra cerrado / cosechado en su totalidad (HU-08).";
+
+    public static string EjemplaresCosechaExcedenPoblacion(int cosechados, int poblacionActual) =>
+        $"El total de ejemplares cosechados ({cosechados}) excede la población viva estimada del lote ({poblacionActual} tilapias) (HU-08).";
+
+    public static string EjemplaresAptosORechazoRequeridos =>
+        "Debe registrar al menos un ejemplar comercial apto o de rechazo para procesar la cosecha (HU-08).";
+
+    public static string LibrasBiomasaAptaInvalidas =>
+        "Las libras de biomasa comercial apta deben ser mayores a cero cuando se cosechan ejemplares aptos (HU-08).";
+
+    public static string LibrasBiomasaRechazoInvalidas =>
+        "Las libras de biomasa de rechazo no pueden ser negativas (HU-08).";
+
+    public static string TipoCosechaInvalido =>
+        "El tipo de cosecha debe ser 'Parcial' o 'Total' (HU-08).";
+
+    public static string NuevoEstadoEstanqueInvalido =>
+        "Al confirmar el cierre de ciclo del lote, el nuevo estado del estanque debe ser 'Mantenimiento' o 'Disponible' (HU-08).";
+
+    public static string CosechaSinLibrasAptasParaVenta =>
+        "No se puede habilitar para venta una cosecha sin biomasa comercial apta registrada (HU-08).";
+
     // Entidades no encontradas
     public static string EstanqueNoEncontrado(int id) =>
         $"El estanque #{id} no existe en los registros de la piscigranja.";
