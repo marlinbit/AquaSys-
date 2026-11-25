@@ -217,6 +217,7 @@ builder.Services.AddScoped<IDosificacionService, DosificacionService>(); // HU-0
 builder.Services.AddScoped<ISanidadService, SanidadService>(); // HU-06
 builder.Services.AddScoped<IMuestreoBiometricoService, MuestreoBiometricoService>(); // HU-07
 builder.Services.AddScoped<ICosechaService, CosechaService>(); // HU-08
+builder.Services.AddScoped<IVentaService, VentaService>(); // HU-11
 builder.Services.AddScoped<IRespaldoSincronizacionService, RespaldoSincronizacionService>(); // HU-15
 
 // 5. Configuración de CORS para clientes/frontend

@@ -122,6 +122,25 @@ public static class MensajesDominio
     public static string CosechaSinLibrasAptasParaVenta =>
         "No se puede habilitar para venta una cosecha sin biomasa comercial apta registrada (HU-08).";
 
+    // HU-11: Venta de tilapia por pesaje y modalidad (RN-08)
+    public static string PesoVentaInvalido =>
+        "Las libras pesadas para la venta deben ser estrictamente mayores a cero (HU-11, Escenario 3).";
+
+    public static string TarifaVivaFueraDeBanda(decimal precio) =>
+        $"La tarifa de RD${precio:N2} está fuera de la banda autorizada para tilapia viva (RD$110.00 a RD$130.00 por libra). Requiere autorización del Propietario (RN-08).";
+
+    public static string TarifaProcesadaFueraDeBanda(decimal precio) =>
+        $"La tarifa de RD${precio:N2} no coincide con el precio oficial de tilapia procesada / fresca (RD$170.00 por libra). Requiere autorización del Propietario (RN-08).";
+
+    public static string ModalidadComercialInvalida =>
+        "La modalidad comercial debe ser 'Viva' o 'Procesada / Fresca' (HU-11).";
+
+    public static string BiomasaInsuficienteParaVenta(decimal solicitadas, decimal disponibles) =>
+        $"No hay suficiente biomasa comercial cosechada para despachar {solicitadas:N2} lb. Biomasa disponible actual: {disponibles:N2} lb (HU-11).";
+
+    public static string EstanqueSinBiomasaCosechada(string estanque) =>
+        $"El estanque {estanque} no tiene biomasa comercial cosechada disponible para despacho. Debe registrar primero la cosecha (HU-08).";
+
     // Entidades no encontradas
     public static string EstanqueNoEncontrado(int id) =>
         $"El estanque #{id} no existe en los registros de la piscigranja.";
