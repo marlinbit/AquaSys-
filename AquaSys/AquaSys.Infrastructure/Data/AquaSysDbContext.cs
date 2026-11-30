@@ -34,67 +34,18 @@ namespace AquaSys.Infrastructure.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Evitar eliminaciones en cascada circulares o múltiples en SQL Server
+            // Clases heredadas de apoyo no mapeadas como tablas independientes
+            modelBuilder.Ignore<LoteSiembra>();
+            modelBuilder.Ignore<HistorialRespaldo>();
+
+            // Aplica automáticamente todas las configuraciones Fluent API (IEntityTypeConfiguration<T>) de Settings/
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AquaSysDbContext).Assembly);
+
+            // Garantizar que ninguna relación tenga eliminación en cascada accidental en SQL Server
             foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
                 relationship.DeleteBehavior = DeleteBehavior.Restrict;
             }
-
-            // Configuraciones de precisión decimal
-            modelBuilder.Entity<ConfiguracionGranja>()
-                .Property(c => c.Latitud).HasPrecision(10, 7);
-            modelBuilder.Entity<ConfiguracionGranja>()
-                .Property(c => c.Longitud).HasPrecision(10, 7);
-
-            // Relación 1 a 1 entre Lote y ReporteRentabilidadCiclo
-            modelBuilder.Entity<Lote>()
-                .HasOne(l => l.ReporteRentabilidad)
-                .WithOne(r => r.Lote)
-                .HasForeignKey<ReporteRentabilidadCiclo>(r => r.LoteId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // HU-02: Configuración Fluent API de precisión monetaria decimal(12,2) para Lote / Siembra (RNF-04, RNF-05)
-            modelBuilder.Entity<Lote>(entity =>
-            {
-                entity.ToTable("Lotes");
-                entity.Property(l => l.CostoUnitarioAlevin).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(l => l.CostoTotalInicialAlevines).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(l => l.ConsumoAcumuladoAlimentoLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(l => l.CostoAcumuladoAlimento).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(l => l.CostoAcumuladoSanitario).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(l => l.BiomasaComercialDisponibleLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-            });
-
-            modelBuilder.Ignore<LoteSiembra>();
-            modelBuilder.Ignore<HistorialRespaldo>();
-
-            // HU-03: Configuración Fluent API de precisión decimal(12,2) para RegistroAlimentacion (RNF-04, RNF-05)
-            modelBuilder.Entity<RegistroAlimentacion>(entity =>
-            {
-                entity.ToTable("RegistrosAlimentacion");
-                entity.Property(r => r.NumeroMedidasVasito).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(r => r.EquivalenteVasitoLibrasAplicado).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(r => r.RacionSugeridaLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(r => r.CantidadLibrasServidas).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(r => r.CostoRacionImputado).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-            });
-
-            // HU-07: Configuración Fluent API de precisión decimal(12,2) para MuestreoBiometrico (RNF-04, RNF-05)
-            modelBuilder.Entity<MuestreoBiometrico>(entity =>
-            {
-                entity.ToTable("MuestreosBiometricos");
-                entity.Property(m => m.PesoConjuntoMuestraLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(m => m.PesoPromedioUnitarioLibras).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-                entity.Property(m => m.GananciaPesoRespectoAnteriorLb).HasColumnType("decimal(12,2)").HasPrecision(12, 2);
-            });
-
-            // HU-15: Configuración de tabla de cola de sincronización con índice de idempotencia
-            modelBuilder.Entity<RegistroColaSincronizacion>(entity =>
-            {
-                entity.ToTable("ColaSincronizacion");
-                entity.HasIndex(c => c.TransaccionGuid).IsUnique();
-                entity.HasIndex(c => c.Sincronizado);
-            });
 
             // Seed inicial de datos esenciales
             SeedInitialData(modelBuilder);

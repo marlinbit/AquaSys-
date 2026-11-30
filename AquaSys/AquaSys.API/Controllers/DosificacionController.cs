@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using AquaSys.API.Controllers.Common;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
-using AquaSys.Aplication.Services;
+using AquaSys.Aplication.Contracts.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

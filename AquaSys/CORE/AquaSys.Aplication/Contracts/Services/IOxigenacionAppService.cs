@@ -1,6 +1,6 @@
-﻿using AquaSys.Aplication.DTOs;
+using AquaSys.Aplication.DTOs;
 
-namespace AquaSys.Aplication.Interfaces;
+namespace AquaSys.Aplication.Contracts.Services;
 
 public interface IOxigenacionAppService
 {

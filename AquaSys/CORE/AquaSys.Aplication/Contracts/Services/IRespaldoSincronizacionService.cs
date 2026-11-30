@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
 
-namespace AquaSys.Aplication.Services;
+namespace AquaSys.Aplication.Contracts.Services;
 
 /// <summary>
 /// Contrato de servicio para la operación local sin conexión, generación de respaldos comprimidos y sincronización periódica (HU-15).

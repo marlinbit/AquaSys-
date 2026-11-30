@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
 
-namespace AquaSys.Aplication.Services;
+namespace AquaSys.Aplication.Contracts.Services;
 
 /// <summary>
 /// Contrato de servicio para la gestión del registro diario de alimentación y descuento de almacén (HU-03).

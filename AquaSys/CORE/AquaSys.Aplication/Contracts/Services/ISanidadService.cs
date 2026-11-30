@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
 
-namespace AquaSys.Aplication.Services;
+namespace AquaSys.Aplication.Contracts.Services;
 
 /// <summary>
 /// Contrato de servicio para la gestión de aplicaciones sanitarias y desparasitantes en estanques activos (HU-06, RN-06).
