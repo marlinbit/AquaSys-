@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
 
-namespace AquaSys.Aplication.Services;
+namespace AquaSys.Aplication.Contracts.Services;
 
 /// <summary>
 /// Contrato de servicio para el registro de ventas de tilapia por pesaje en libras y modalidad comercial (HU-11 / RN-08).

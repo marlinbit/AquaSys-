@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 
-namespace AquaSys.Aplication.Interfaces;
+namespace AquaSys.Aplication.Contracts.Services;
 
 public interface IAlmacenAppService
 {

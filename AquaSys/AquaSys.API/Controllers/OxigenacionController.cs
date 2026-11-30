@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
-using AquaSys.Aplication.Interfaces;
+using AquaSys.Aplication.Contracts.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
-using AquaSys.Aplication.Services;
+using AquaSys.Aplication.Contracts.Services;
 using AquaSys.Domain.Entities;
 using AquaSys.Domain.Exceptions;
 using AquaSys.Infrastructure.Data;

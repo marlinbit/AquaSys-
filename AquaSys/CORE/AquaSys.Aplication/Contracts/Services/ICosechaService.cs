@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
 
-namespace AquaSys.Aplication.Services;
+namespace AquaSys.Aplication.Contracts.Services;
 
 /// <summary>
 /// Contrato de servicio para la clasificación de cosecha final, biomasa comercial apta y cálculo de tasa de rechazo (HU-08 / RN-07).
