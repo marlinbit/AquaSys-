@@ -2,14 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AquaSys.API.Middleware;
-using AquaSys.Aplication.Interfaces;
-using AquaSys.Aplication.Services;
-using AquaSys.Infrastructure.Data;
-using AquaSys.Infrastructure.Services;
+using AquaSys.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -202,23 +197,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// 3. Configuración de base de datos SQL Server y Entity Framework Core
-builder.Services.AddDbContext<AquaSysDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("AquaSysConnection")));
-
-// 4. Inyección de dependencias de servicios de aplicación
-builder.Services.AddScoped<IAlmacenAppService, AlmacenService>();
-builder.Services.AddScoped<IAlmacenService, AlmacenService>();
-builder.Services.AddScoped<IEstanqueAppService, EstanqueService>();
-builder.Services.AddScoped<IOxigenacionAppService, OxigenacionService>();
-builder.Services.AddScoped<ISiembraService, SiembraService>(); // HU-02
-builder.Services.AddScoped<IAlimentacionService, AlimentacionService>(); // HU-03
-builder.Services.AddScoped<IDosificacionService, DosificacionService>(); // HU-04
-builder.Services.AddScoped<ISanidadService, SanidadService>(); // HU-06
-builder.Services.AddScoped<IMuestreoBiometricoService, MuestreoBiometricoService>(); // HU-07
-builder.Services.AddScoped<ICosechaService, CosechaService>(); // HU-08
-builder.Services.AddScoped<IVentaService, VentaService>(); // HU-11
-builder.Services.AddScoped<IRespaldoSincronizacionService, RespaldoSincronizacionService>(); // HU-15
+// 3. Registro centralizado de Persistencia e Infraestructura (DbContext + Servicios)
+builder.Services.RegistrarServiciosInfraestructura(builder.Configuration);
 
 // 5. Configuración de CORS para clientes/frontend
 builder.Services.AddCors(options =>
@@ -250,34 +230,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// 7. HU-15: Verificación y aseguramiento de la tabla ColaSincronizacion en SQL Server local
-try
-{
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<AquaSysDbContext>();
-    dbContext.Database.ExecuteSqlRaw(@"
-        IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ColaSincronizacion')
-        BEGIN
-            CREATE TABLE [ColaSincronizacion] (
-                [Id] int NOT NULL IDENTITY,
-                [TransaccionGuid] uniqueidentifier NOT NULL,
-                [Modulo] nvarchar(60) NOT NULL,
-                [TipoOperacion] nvarchar(50) NOT NULL,
-                [PayloadJson] nvarchar(max) NOT NULL,
-                [FechaRegistroLocal] datetime2 NOT NULL,
-                [Sincronizado] bit NOT NULL,
-                [FechaSincronizacion] datetime2 NULL,
-                [DestinoSincronizacion] nvarchar(200) NULL,
-                CONSTRAINT [PK_ColaSincronizacion] PRIMARY KEY ([Id])
-            );
-            CREATE UNIQUE INDEX [IX_ColaSincronizacion_TransaccionGuid] ON [ColaSincronizacion] ([TransaccionGuid]);
-            CREATE INDEX [IX_ColaSincronizacion_Sincronizado] ON [ColaSincronizacion] ([Sincronizado]);
-        END
-    ");
-}
-catch
-{
-    // Omitir si la base de datos se inicializa en modo offline estricto
-}
+// 7. HU-15: Verificación de infraestructura local delegada a AquaSys.Infrastructure
+app.Services.AsegurarInfraestructuraLocal();
 
 app.Run();
