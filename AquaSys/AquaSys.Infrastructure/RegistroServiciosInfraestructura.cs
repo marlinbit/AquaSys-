@@ -39,6 +39,7 @@ public static class RegistroServiciosInfraestructura
         services.AddScoped<IMuestreoBiometricoService, MuestreoBiometricoService>(); // HU-07
         services.AddScoped<ICosechaService, CosechaService>(); // HU-08
         services.AddScoped<IVentaService, VentaService>(); // HU-11
+        services.AddScoped<IRentabilidadService, RentabilidadService>(); // HU-13
         services.AddScoped<IRespaldoSincronizacionService, RespaldoSincronizacionService>(); // HU-15
 
         return services;

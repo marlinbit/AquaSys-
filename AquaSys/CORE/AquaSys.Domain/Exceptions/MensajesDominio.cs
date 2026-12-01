@@ -141,6 +141,19 @@ public static class MensajesDominio
     public static string EstanqueSinBiomasaCosechada(string estanque) =>
         $"El estanque {estanque} no tiene biomasa comercial cosechada disponible para despacho. Debe registrar primero la cosecha (HU-08).";
 
+    // HU-13: Reporte gerencial de rentabilidad neta y conversión alimenticia FCA (RN-09)
+    public static string LoteNoEncontrado(int loteId) =>
+        $"El lote #{loteId} no existe en los registros de la piscigranja.";
+
+    public static string LoteSinBiomasaCosechadaParaFCA(string codigoLote) =>
+        $"No se puede calcular el Factor de Conversión Alimenticia (FCA) para el lote '{codigoLote}' porque aún no tiene libras de biomasa cosechada registradas (RN-09).";
+
+    public static string AccesoExclusivoPropietarioRentabilidad(string rol) =>
+        $"Acceso denegado: El rol '{rol}' no tiene permisos para consultar ni generar reportes de rentabilidad neta. Módulo exclusivo para 'Propietario / Administrador' (HU-13).";
+
+    public static string ReporteRentabilidadNoEncontrado(int loteId) =>
+        $"No existe un reporte de rentabilidad consolidado generado todavía para el lote #{loteId}.";
+
     // Entidades no encontradas
     public static string EstanqueNoEncontrado(int id) =>
         $"El estanque #{id} no existe en los registros de la piscigranja.";
