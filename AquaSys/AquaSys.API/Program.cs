@@ -193,9 +193,37 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 
-// 2. Configuración de Swagger / OpenAPI con Swashbuckle
+// 2. Configuración de Swagger / OpenAPI con Swashbuckle (ordenado por flujo operativo)
+var ordenControladores = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+{
+    ["Auth"] = 1,
+    ["Usuarios"] = 2,
+    ["Estanques"] = 3,
+    ["Oxigenacion"] = 4,
+    ["Siembras"] = 5,
+    ["Almacen"] = 6,
+    ["MonitoreoAlmacen"] = 7,
+    ["Dosificacion"] = 8,
+    ["Alimentacion"] = 9,
+    ["Sanidad"] = 10,
+    ["Muestreos"] = 11,
+    ["Cosechas"] = 12,
+    ["Ventas"] = 13,
+    ["Rentabilidad"] = 14,
+    ["Dashboard"] = 15,
+    ["SistemaRespaldos"] = 16
+};
+
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.OrderActionsBy(api =>
+    {
+        var controllerName = api.ActionDescriptor.RouteValues.TryGetValue("controller", out var ctrl) ? ctrl : string.Empty;
+        int orden = !string.IsNullOrEmpty(controllerName) && ordenControladores.TryGetValue(controllerName, out var pos) ? pos : 99;
+        return $"{orden:D2}_{controllerName}_{api.RelativePath}_{api.HttpMethod}";
+    });
+});
 
 // 3. Registro centralizado de Persistencia e Infraestructura (DbContext + Servicios)
 builder.Services.RegistrarServiciosInfraestructura(builder.Configuration);
