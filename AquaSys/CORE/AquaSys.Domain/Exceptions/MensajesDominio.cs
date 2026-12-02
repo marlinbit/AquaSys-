@@ -154,6 +154,13 @@ public static class MensajesDominio
     public static string ReporteRentabilidadNoEncontrado(int loteId) =>
         $"No existe un reporte de rentabilidad consolidado generado todavía para el lote #{loteId}.";
 
+    // HU-10: Monitoreo de existencias en almacén y alertas preventivas de stock mínimo (RN-05)
+    public static string UmbralMinimoInvalido =>
+        "El umbral mínimo de stock debe ser estrictamente mayor a cero quintales/libras (HU-10, RN-05).";
+
+    public static string AccesoExclusivoPropietarioUmbral(string rol) =>
+        $"Acceso denegado: El rol '{rol}' no tiene permisos para modificar umbrales mínimos de almacén. Operación exclusiva de 'Propietario / Administrador' (HU-10).";
+
     // Entidades no encontradas
     public static string EstanqueNoEncontrado(int id) =>
         $"El estanque #{id} no existe en los registros de la piscigranja.";

@@ -83,5 +83,29 @@ public class Insumo : BaseEntity
         FechaUltimaModificacion = DateTime.Now;
         Sincronizado = false;
     }
+
+    // Métodos de dominio (HU-10 / RN-05)
+    public void ActualizarUmbralMinimo(decimal umbralMinimoQuintales, decimal librasPorQuintal = 100.00m)
+    {
+        if (umbralMinimoQuintales <= 0)
+        {
+            throw new AquaSys.Domain.Exceptions.StockMinimoInvalidoException(
+                AquaSys.Domain.Exceptions.MensajesDominio.UmbralMinimoInvalido);
+        }
+
+        UmbralMinimoQuintales = Math.Round(umbralMinimoQuintales, 2);
+        UmbralMinimoLibras = Math.Round(umbralMinimoQuintales * librasPorQuintal, 2);
+        AlertaStockCriticoActiva = StockActualLibras < UmbralMinimoLibras;
+        FechaUltimaModificacion = DateTime.Now;
+        Sincronizado = false;
+    }
+
+    public string ObtenerNivelAlertaStock()
+    {
+        if (StockActualLibras <= 0) return "Agotado";
+        if (StockActualLibras < UmbralMinimoLibras) return "Stock Crítico";
+        if (StockActualLibras <= Math.Round(UmbralMinimoLibras * 1.25m, 2)) return "Alerta Preventiva";
+        return "Óptimo";
+    }
 }
 

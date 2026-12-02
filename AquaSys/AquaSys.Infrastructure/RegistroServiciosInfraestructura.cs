@@ -30,6 +30,7 @@ public static class RegistroServiciosInfraestructura
         // Registro de contratos de Servicios de Aplicación por módulo
         services.AddScoped<IAlmacenAppService, AlmacenService>();
         services.AddScoped<IAlmacenService, AlmacenService>();
+        services.AddScoped<IMonitoreoAlmacenService, MonitoreoAlmacenService>(); // HU-10
         services.AddScoped<IEstanqueAppService, EstanqueService>();
         services.AddScoped<IOxigenacionAppService, OxigenacionService>();
         services.AddScoped<ISiembraService, SiembraService>(); // HU-02
