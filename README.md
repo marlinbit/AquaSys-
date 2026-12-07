@@ -96,7 +96,7 @@ Los **16 controladores** en Swagger están organizados en el orden cronológico 
 | 10 | `Sanidad` | HU-06 | `/api/Sanidad` | Aplicaciones sanitarias/desparasitantes en agua, descuento en almacén y costo al lote. |
 | 11 | `Muestreos` | HU-07 | `/api/Muestreos` | Muestreo biométrico de peso promedio por estanque sin sacrificar peces. |
 | 12 | `Cosechas` | HU-08 | `/api/Cosechas` | Clasificación de cosecha (biomasa comercial apta vs. rechazo), merma y cierre de ciclo. |
-| 13 | `Ventas` | HU-11 | `/api/Ventas` | Cotización y venta por pesaje en libras (`Viva` / `Procesada`), descuento de stock y folio. |
+| 13 | `Ventas` | HU-11 / HU-12 | `/api/Ventas` | Cotización y venta por pesaje (`Viva` / `Procesada`), comprobantes, reimpresión y cierre diario. |
 | 14 | `Rentabilidad` | HU-13 | `/api/Rentabilidad` | Consolidado gerencial de utilidad neta (RD$ y %), ROI y Factor de Conversión Alimenticia (FCA). |
 | 15 | `Dashboard` | HU-14 | `/api/Dashboard` | Resumen ejecutivo de indicadores operativos y alertas activas. |
 | 16 | `SistemaRespaldos` | HU-15 | `/api/SistemaRespaldos` | Operación local offline, cola de sincronización y respaldos comprimidos con hash de integridad. |
@@ -124,11 +124,11 @@ Los **16 controladores** en Swagger están organizados en el orden cronológico 
 **Muestreos Biométricos y Cosechas (HU-07 / HU-08)**
 ![Swagger UI — Muestreos y Cosechas](docs/images/swagger-05-muestreos-cosechas.png)
 
-**Ventas y Rentabilidad Neta / FCA (HU-11 / HU-13)**
-![Swagger UI — Ventas y Rentabilidad](docs/images/swagger-06-ventas-rentabilidad.png)
+**Ventas, Comprobantes y Cierre Diario (HU-11 / HU-12)**
+![Swagger UI — Ventas, Comprobantes y Cierre Diario](docs/images/swagger-06-ventas.png)
 
-**Dashboard y Respaldos Offline (HU-14 / HU-15)**
-![Swagger UI — Dashboard y Respaldos](docs/images/swagger-07-dashboard-respaldos.png)
+**Rentabilidad Neta / FCA, Dashboard y Respaldos Offline (HU-13 / HU-14 / HU-15)**
+![Swagger UI — Rentabilidad, Dashboard y Respaldos](docs/images/swagger-07-rentabilidad-dashboard-respaldos.png)
 
 </details>
 
