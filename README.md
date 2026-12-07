@@ -103,6 +103,37 @@ Los **16 controladores** en Swagger están organizados en el orden cronológico 
 
 ---
 
+## 📸 Vista General de la API (Swagger UI)
+
+![Swagger UI — Seguridad, Estanques y Oxigenación](docs/images/swagger-01-seguridad-estanques.png)
+
+<details>
+<summary><strong>Ver los 16 módulos completos en Swagger (flujo operativo paso a paso)</strong></summary>
+
+<br>
+
+**Siembras y Almacén (HU-02 / HU-09)**
+![Swagger UI — Siembras y Almacén](docs/images/swagger-02-siembras-almacen.png)
+
+**Monitoreo de Almacén, Dosificación y Alimentación (HU-10 / HU-04 / HU-03)**
+![Swagger UI — Monitoreo y Dosificación](docs/images/swagger-03-monitoreo-dosificacion.png)
+
+**Alimentación y Sanidad (HU-03 / HU-06)**
+![Swagger UI — Alimentación y Sanidad](docs/images/swagger-04-alimentacion-sanidad.png)
+
+**Muestreos Biométricos y Cosechas (HU-07 / HU-08)**
+![Swagger UI — Muestreos y Cosechas](docs/images/swagger-05-muestreos-cosechas.png)
+
+**Ventas y Rentabilidad Neta / FCA (HU-11 / HU-13)**
+![Swagger UI — Ventas y Rentabilidad](docs/images/swagger-06-ventas-rentabilidad.png)
+
+**Dashboard y Respaldos Offline (HU-14 / HU-15)**
+![Swagger UI — Dashboard y Respaldos](docs/images/swagger-07-dashboard-respaldos.png)
+
+</details>
+
+---
+
 ## 📋 Reglas de Negocio Implementadas (`RN`)
 
 | Regla | Descripción |
