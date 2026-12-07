@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
 using AquaSys.Aplication.Result;
 using AquaSys.Aplication.Contracts.Services;
+using AquaSys.Aplication.Utilities.Mappers;
 using AquaSys.Domain.Entities;
 using AquaSys.Domain.Exceptions;
 using AquaSys.Infrastructure.Data;
@@ -368,11 +369,23 @@ public class VentaService : IVentaService
 
             if (estanqueId.HasValue && estanqueId.Value > 0)
             {
+                bool existeEstanque = await _context.Estanques.AnyAsync(e => e.Id == estanqueId.Value);
+                if (!existeEstanque)
+                {
+                    return Resultado<List<VentaDetalleDto>>.NoEncontrado(MensajesDominio.EstanqueNoEncontrado(estanqueId.Value));
+                }
+
                 query = query.Where(v => v.EstanqueOrigenId == estanqueId.Value);
             }
 
             if (loteId.HasValue && loteId.Value > 0)
             {
+                bool existeLote = await _context.Lotes.AnyAsync(l => l.Id == loteId.Value);
+                if (!existeLote)
+                {
+                    return Resultado<List<VentaDetalleDto>>.NoEncontrado(MensajesDominio.LoteNoEncontrado(loteId.Value));
+                }
+
                 query = query.Where(v => v.LoteOrigenId == loteId.Value);
             }
 
@@ -421,12 +434,16 @@ public class VentaService : IVentaService
                 })
                 .ToListAsync();
 
-            return Resultado<List<VentaDetalleDto>>.Ok(lista, $"Se encontraron {lista.Count} ventas registradas.");
+            string mensaje = lista.Count == 0
+                ? "No se encontraron ventas registradas."
+                : $"Se encontraron {lista.Count} ventas registradas.";
+
+            return Resultado<List<VentaDetalleDto>>.Ok(lista, mensaje);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error al consultar historial de ventas");
-            return Resultado<List<VentaDetalleDto>>.Falla("Error al consultar el historial de ventas.", new() { ex.Message }, 500);
+            return Resultado<List<VentaDetalleDto>>.Falla("Error al consultar el historial de ventas.", new() { "No se pudo consultar el historial de ventas en este momento." }, 500);
         }
     }
 
@@ -614,5 +631,603 @@ public class VentaService : IVentaService
         };
 
         return Resultado<ResultadoCotizacionVentaDto>.Ok(res);
+    }
+
+    // =========================================================================
+    // HU-12: COMPROBANTE INTERNO DE DESPACHO Y RESUMEN DE CIERRE DIARIO
+    // =========================================================================
+
+    private async Task<(Usuario? Usuario, string? ErrorMensaje)> ValidarUsuarioAutorizadoVentasAsync(int usuarioId)
+    {
+        if (usuarioId <= 0)
+        {
+            return (null, "Debe indicar un identificador de usuario válido.");
+        }
+
+        var usuario = await _context.Usuarios
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == usuarioId);
+
+        if (usuario == null || !usuario.Activo)
+        {
+            return (null, "El usuario especificado no existe o está inactivo en el sistema.");
+        }
+
+        bool esRolAutorizado = usuario.Rol.Contains("Venta", StringComparison.OrdinalIgnoreCase) ||
+                               usuario.Rol.Contains("Despacho", StringComparison.OrdinalIgnoreCase) ||
+                               usuario.Rol.Contains("Propietario", StringComparison.OrdinalIgnoreCase) ||
+                               usuario.Rol.Contains("Administrador", StringComparison.OrdinalIgnoreCase);
+
+        if (!esRolAutorizado)
+        {
+            return (null, MensajesDominio.AccesoDenegadoVentasYCierre(usuario.Rol));
+        }
+
+        return (usuario, null);
+    }
+
+    public async Task<Resultado<ComprobanteVentaDto>> ObtenerComprobanteVentaAsync(int ventaId, int usuarioId)
+    {
+        try
+        {
+            if (ventaId <= 0)
+            {
+                return Resultado<ComprobanteVentaDto>.Falla("El identificador de la venta debe ser mayor a cero.", null, 400, "HU-12");
+            }
+
+            var (usuario, errorAuth) = await ValidarUsuarioAutorizadoVentasAsync(usuarioId);
+            if (usuario == null)
+            {
+                return Resultado<ComprobanteVentaDto>.NoAutorizado(errorAuth!);
+            }
+
+            var venta = await _context.Ventas
+                .AsNoTracking()
+                .Include(v => v.EstanqueOrigen)
+                .Include(v => v.LoteOrigen)
+                .Include(v => v.UsuarioDespacho)
+                .FirstOrDefaultAsync(v => v.Id == ventaId);
+
+            if (venta == null)
+            {
+                return Resultado<ComprobanteVentaDto>.NoEncontrado(MensajesDominio.VentaNoEncontrada(ventaId));
+            }
+
+            if (!venta.EsAptaParaComprobante())
+            {
+                return Resultado<ComprobanteVentaDto>.Falla(
+                    MensajesDominio.VentaNoConfirmadaParaComprobante(ventaId),
+                    null,
+                    400,
+                    "HU-12");
+            }
+
+            var config = await _context.ConfiguracionesGranja
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            DateTime ahora = DateTime.Now;
+            var comprobante = venta.ToComprobanteDto(config, esCopia: false, fechaHoraEmision: ahora);
+
+            _context.BitacorasAuditoria.Add(new BitacoraAuditoria
+            {
+                FechaHoraEvento = ahora,
+                UsuarioId = usuario.Id,
+                RolUsuarioEnEvento = usuario.Rol,
+                Modulo = ModuloVentas,
+                TipoOperacion = "EmisionComprobante",
+                EntidadAfectada = nameof(Venta),
+                RegistroAfectadoId = venta.Id,
+                DescripcionOperacion = $"Comprobante interno {venta.FolioUnicoComprobante} emitido (Original) para la venta #{venta.Id}. Modalidad: {venta.ModalidadComercial}, {venta.LibrasPesadas:N2} lb, Total: RD${venta.TotalPagado:N2}.",
+                ValoresNuevosJson = JsonSerializer.Serialize(new
+                {
+                    venta.Id,
+                    venta.FolioUnicoComprobante,
+                    Leyenda = "Original",
+                    venta.ModalidadComercial,
+                    venta.LibrasPesadas,
+                    venta.PrecioPorLibra,
+                    venta.TotalPagado
+                }),
+                EsInalterable = true
+            });
+
+            await _context.SaveChangesAsync();
+
+            return Resultado<ComprobanteVentaDto>.Ok(
+                comprobante,
+                $"Comprobante interno {venta.FolioUnicoComprobante} generado exitosamente (Original).");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al emitir comprobante para la venta #{VentaId}", ventaId);
+            return Resultado<ComprobanteVentaDto>.Falla(
+                "Ocurrió un inconveniente interno al generar el comprobante de venta.",
+                new() { "No se pudo emitir el comprobante en este momento." },
+                500);
+        }
+    }
+
+    public async Task<Resultado<ComprobanteVentaDto>> ObtenerComprobantePorFolioAsync(string folio, int usuarioId)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(folio))
+            {
+                return Resultado<ComprobanteVentaDto>.Falla("Debe proporcionar un folio de comprobante válido.", null, 400, "HU-12");
+            }
+
+            var (usuario, errorAuth) = await ValidarUsuarioAutorizadoVentasAsync(usuarioId);
+            if (usuario == null)
+            {
+                return Resultado<ComprobanteVentaDto>.NoAutorizado(errorAuth!);
+            }
+
+            string folioNormalizado = folio.Trim().ToUpperInvariant();
+            var venta = await _context.Ventas
+                .AsNoTracking()
+                .Include(v => v.EstanqueOrigen)
+                .Include(v => v.LoteOrigen)
+                .Include(v => v.UsuarioDespacho)
+                .FirstOrDefaultAsync(v => v.FolioUnicoComprobante == folioNormalizado);
+
+            if (venta == null)
+            {
+                return Resultado<ComprobanteVentaDto>.NoEncontrado(MensajesDominio.VentaPorFolioNoEncontrada(folioNormalizado));
+            }
+
+            if (!venta.EsAptaParaComprobante())
+            {
+                return Resultado<ComprobanteVentaDto>.Falla(
+                    MensajesDominio.VentaNoConfirmadaParaComprobante(venta.Id),
+                    null,
+                    400,
+                    "HU-12");
+            }
+
+            var config = await _context.ConfiguracionesGranja
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            DateTime ahora = DateTime.Now;
+            var comprobante = venta.ToComprobanteDto(config, esCopia: false, fechaHoraEmision: ahora);
+
+            _context.BitacorasAuditoria.Add(new BitacoraAuditoria
+            {
+                FechaHoraEvento = ahora,
+                UsuarioId = usuario.Id,
+                RolUsuarioEnEvento = usuario.Rol,
+                Modulo = ModuloVentas,
+                TipoOperacion = "EmisionComprobante",
+                EntidadAfectada = nameof(Venta),
+                RegistroAfectadoId = venta.Id,
+                DescripcionOperacion = $"Comprobante interno {venta.FolioUnicoComprobante} consultado/emitido (Original) por folio.",
+                ValoresNuevosJson = JsonSerializer.Serialize(new
+                {
+                    venta.Id,
+                    venta.FolioUnicoComprobante,
+                    Leyenda = "Original",
+                    venta.TotalPagado
+                }),
+                EsInalterable = true
+            });
+
+            await _context.SaveChangesAsync();
+
+            return Resultado<ComprobanteVentaDto>.Ok(
+                comprobante,
+                $"Comprobante interno {venta.FolioUnicoComprobante} generado exitosamente (Original).");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al emitir comprobante por folio '{Folio}'", folio);
+            return Resultado<ComprobanteVentaDto>.Falla(
+                "Ocurrió un inconveniente interno al consultar el comprobante por folio.",
+                new() { "No se pudo emitir el comprobante en este momento." },
+                500);
+        }
+    }
+
+    public async Task<Resultado<ComprobanteVentaDto>> ReimprimirComprobanteAsync(int ventaId, ReimprimirComprobanteDto dto)
+    {
+        try
+        {
+            if (ventaId <= 0)
+            {
+                return Resultado<ComprobanteVentaDto>.Falla("El identificador de la venta debe ser mayor a cero.", null, 400, "HU-12");
+            }
+
+            if (dto == null)
+            {
+                return Resultado<ComprobanteVentaDto>.Falla("Debe proporcionar los datos para solicitar la reimpresión.", null, 400, "HU-12");
+            }
+
+            var (usuario, errorAuth) = await ValidarUsuarioAutorizadoVentasAsync(dto.UsuarioId);
+            if (usuario == null)
+            {
+                return Resultado<ComprobanteVentaDto>.NoAutorizado(errorAuth!);
+            }
+
+            var venta = await _context.Ventas
+                .Include(v => v.EstanqueOrigen)
+                .Include(v => v.LoteOrigen)
+                .Include(v => v.UsuarioDespacho)
+                .FirstOrDefaultAsync(v => v.Id == ventaId);
+
+            if (venta == null)
+            {
+                return Resultado<ComprobanteVentaDto>.NoEncontrado(MensajesDominio.VentaNoEncontrada(ventaId));
+            }
+
+            if (!venta.EsAptaParaComprobante())
+            {
+                return Resultado<ComprobanteVentaDto>.Falla(
+                    MensajesDominio.VentaNoConfirmadaParaComprobante(ventaId),
+                    null,
+                    400,
+                    "HU-12");
+            }
+
+            DateTime ahora = DateTime.Now;
+            var estadoAnterior = new
+            {
+                venta.CantidadReimpresiones,
+                venta.LeyendaImpresionActual,
+                venta.FechaUltimaReimpresion
+            };
+
+            venta.RegistrarReimpresion(ahora);
+
+            string motivoTexto = string.IsNullOrWhiteSpace(dto.Motivo)
+                ? "Solicitud de reimpresión de comprobante."
+                : dto.Motivo.Trim();
+
+            _context.BitacorasAuditoria.Add(new BitacoraAuditoria
+            {
+                FechaHoraEvento = ahora,
+                UsuarioId = usuario.Id,
+                RolUsuarioEnEvento = usuario.Rol,
+                Modulo = ModuloVentas,
+                TipoOperacion = "ReimpresionComprobante",
+                EntidadAfectada = nameof(Venta),
+                RegistroAfectadoId = venta.Id,
+                DescripcionOperacion = $"Reimpresión #{venta.CantidadReimpresiones} (Copia) del comprobante {venta.FolioUnicoComprobante}. Motivo: {motivoTexto}. Monto inalterado: RD${venta.TotalPagado:N2}.",
+                ValoresAnterioresJson = JsonSerializer.Serialize(estadoAnterior),
+                ValoresNuevosJson = JsonSerializer.Serialize(new
+                {
+                    venta.CantidadReimpresiones,
+                    venta.LeyendaImpresionActual,
+                    venta.FechaUltimaReimpresion,
+                    Motivo = motivoTexto,
+                    TotalPagadoInalterado = venta.TotalPagado
+                }),
+                EsInalterable = true
+            });
+
+            await _context.SaveChangesAsync();
+
+            var config = await _context.ConfiguracionesGranja
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            var comprobanteCopia = venta.ToComprobanteDto(config, esCopia: true, fechaHoraEmision: ahora);
+
+            return Resultado<ComprobanteVentaDto>.Ok(
+                comprobanteCopia,
+                $"Comprobante {venta.FolioUnicoComprobante} reimpreso exitosamente con leyenda 'Copia' (Copia #{venta.CantidadReimpresiones}).");
+        }
+        catch (DomainException dex)
+        {
+            return Resultado<ComprobanteVentaDto>.DesdeExcepcion(dex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al reimprimir comprobante de la venta #{VentaId}", ventaId);
+            return Resultado<ComprobanteVentaDto>.Falla(
+                "Ocurrió un inconveniente interno al reimprimir el comprobante.",
+                new() { "No se pudo completar la reimpresión del comprobante." },
+                500);
+        }
+    }
+
+    public async Task<Resultado<ResumenCierreDiarioDto>> ObtenerResumenCierreDiarioAsync(DateTime? fecha, int usuarioId)
+    {
+        try
+        {
+            var (usuario, errorAuth) = await ValidarUsuarioAutorizadoVentasAsync(usuarioId);
+            if (usuario == null)
+            {
+                return Resultado<ResumenCierreDiarioDto>.NoAutorizado(errorAuth!);
+            }
+
+            DateTime fechaJornada = (fecha ?? DateTime.Today).Date;
+            DateTime finJornada = fechaJornada.AddDays(1);
+
+            var cierrePersistido = await _context.CierresDiarios
+                .AsNoTracking()
+                .Include(c => c.UsuarioResponsable)
+                .FirstOrDefaultAsync(c => c.FechaJornada >= fechaJornada && c.FechaJornada < finJornada);
+
+            var detalleVentas = await _context.Ventas
+                .AsNoTracking()
+                .Where(v => v.FechaHoraVenta >= fechaJornada && v.FechaHoraVenta < finJornada)
+                .OrderBy(v => v.FechaHoraVenta)
+                .Select(v => new VentaResumenCierreDto
+                {
+                    VentaId = v.Id,
+                    FolioUnicoComprobante = v.FolioUnicoComprobante,
+                    FechaHoraVenta = v.FechaHoraVenta,
+                    NombreCliente = v.NombreCliente,
+                    ModalidadComercial = v.ModalidadComercial,
+                    LibrasPesadas = v.LibrasPesadas,
+                    PrecioPorLibra = v.PrecioPorLibra,
+                    TotalPagadoRD = v.TotalPagado,
+                    CantidadReimpresiones = v.CantidadReimpresiones
+                })
+                .ToListAsync();
+
+            if (cierrePersistido != null)
+            {
+                var dtoPersistido = cierrePersistido.ToResumenCierreDto(detalleVentas);
+                return Resultado<ResumenCierreDiarioDto>.Ok(
+                    dtoPersistido,
+                    $"Cierre diario oficial {cierrePersistido.CodigoCierre} consultado para la fecha {fechaJornada:dd/MM/yyyy}.");
+            }
+
+            int cantViva = 0;
+            decimal librasViva = 0.00m;
+            decimal ingresosViva = 0.00m;
+            int cantProcesada = 0;
+            decimal librasProcesada = 0.00m;
+            decimal ingresosProcesada = 0.00m;
+
+            foreach (var v in detalleVentas)
+            {
+                if (string.Equals(v.ModalidadComercial, ModalidadViva, StringComparison.OrdinalIgnoreCase))
+                {
+                    cantViva++;
+                    librasViva += v.LibrasPesadas;
+                    ingresosViva += v.TotalPagadoRD;
+                }
+                else
+                {
+                    cantProcesada++;
+                    librasProcesada += v.LibrasPesadas;
+                    ingresosProcesada += v.TotalPagadoRD;
+                }
+            }
+
+            librasViva = Math.Round(librasViva, 2, MidpointRounding.AwayFromZero);
+            ingresosViva = Math.Round(ingresosViva, 2, MidpointRounding.AwayFromZero);
+            librasProcesada = Math.Round(librasProcesada, 2, MidpointRounding.AwayFromZero);
+            ingresosProcesada = Math.Round(ingresosProcesada, 2, MidpointRounding.AwayFromZero);
+
+            var resumenPreview = new ResumenCierreDiarioDto
+            {
+                CierreDiarioId = null,
+                CodigoCierre = null,
+                CierreOficialGenerado = false,
+                FechaJornada = fechaJornada,
+                FechaHoraCierre = null,
+                TotalTransacciones = detalleVentas.Count,
+                CantidadVentasViva = cantViva,
+                TotalLibrasModalidadViva = librasViva,
+                TotalIngresosModalidadViva = ingresosViva,
+                CantidadVentasProcesada = cantProcesada,
+                TotalLibrasModalidadProcesada = librasProcesada,
+                TotalIngresosModalidadProcesada = ingresosProcesada,
+                GranTotalLibrasVendidas = Math.Round(librasViva + librasProcesada, 2, MidpointRounding.AwayFromZero),
+                GranTotalIngresosRD = Math.Round(ingresosViva + ingresosProcesada, 2, MidpointRounding.AwayFromZero),
+                Moneda = "RD$",
+                ObservacionesCuadre = null,
+                UsuarioResponsableId = null,
+                NombreUsuarioResponsable = null,
+                DetalleVentas = detalleVentas
+            };
+
+            string mensaje = detalleVentas.Count == 0
+                ? $"No se registraron ventas para la fecha {fechaJornada:dd/MM/yyyy}."
+                : $"Cuadre preliminar del {fechaJornada:dd/MM/yyyy}: {detalleVentas.Count} ventas por un gran total de RD${resumenPreview.GranTotalIngresosRD:N2} ({resumenPreview.GranTotalLibrasVendidas:N2} lb).";
+
+            return Resultado<ResumenCierreDiarioDto>.Ok(resumenPreview, mensaje);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al consultar el resumen de cierre diario para la fecha {Fecha}", fecha);
+            return Resultado<ResumenCierreDiarioDto>.Falla(
+                "Ocurrió un inconveniente interno al consultar el resumen de cierre diario.",
+                new() { "No se pudo obtener el cuadre diario en este momento." },
+                500);
+        }
+    }
+
+    public async Task<Resultado<ResumenCierreDiarioDto>> EjecutarCierreDiarioAsync(EjecutarCierreDiarioDto dto)
+    {
+        try
+        {
+            if (dto == null)
+            {
+                return Resultado<ResumenCierreDiarioDto>.Falla("Debe proporcionar los datos para ejecutar el cierre diario.", null, 400, "HU-12");
+            }
+
+            var (usuario, errorAuth) = await ValidarUsuarioAutorizadoVentasAsync(dto.UsuarioResponsableId);
+            if (usuario == null)
+            {
+                return Resultado<ResumenCierreDiarioDto>.NoAutorizado(errorAuth!);
+            }
+
+            DateTime fechaJornada = (dto.FechaJornada ?? DateTime.Today).Date;
+            DateTime finJornada = fechaJornada.AddDays(1);
+
+            var cierreExistente = await _context.CierresDiarios
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.FechaJornada >= fechaJornada && c.FechaJornada < finJornada);
+
+            if (cierreExistente != null)
+            {
+                return Resultado<ResumenCierreDiarioDto>.Falla(
+                    MensajesDominio.CierreDiarioYaRegistrado(fechaJornada, cierreExistente.CodigoCierre),
+                    null,
+                    409,
+                    "HU-12");
+            }
+
+            var ventasDelDia = await _context.Ventas
+                .Where(v => v.FechaHoraVenta >= fechaJornada && v.FechaHoraVenta < finJornada)
+                .OrderBy(v => v.FechaHoraVenta)
+                .ToListAsync();
+
+            if (ventasDelDia.Count == 0)
+            {
+                return Resultado<ResumenCierreDiarioDto>.Falla(
+                    MensajesDominio.SinVentasParaCierreDiario(fechaJornada),
+                    null,
+                    400,
+                    "HU-12");
+            }
+
+            DateTime ahora = DateTime.Now;
+            string codigoCierre = $"CIE-{fechaJornada:yyyyMMdd}-001";
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var cierre = new CierreDiario
+            {
+                CodigoCierre = codigoCierre,
+                FechaJornada = fechaJornada,
+                FechaHoraCierre = ahora,
+                ObservacionesCuadre = string.IsNullOrWhiteSpace(dto.ObservacionesCuadre) ? null : dto.ObservacionesCuadre.Trim(),
+                UsuarioResponsableId = usuario.Id,
+                FechaCreacion = ahora
+            };
+
+            cierre.CalcularTotalesDesdeVentas(ventasDelDia);
+
+            _context.CierresDiarios.Add(cierre);
+
+            foreach (var venta in ventasDelDia)
+            {
+                venta.CierreDiario = cierre;
+                venta.FechaUltimaModificacion = ahora;
+            }
+
+            await _context.SaveChangesAsync();
+
+            _context.BitacorasAuditoria.Add(new BitacoraAuditoria
+            {
+                FechaHoraEvento = ahora,
+                UsuarioId = usuario.Id,
+                RolUsuarioEnEvento = usuario.Rol,
+                Modulo = ModuloVentas,
+                TipoOperacion = "CierreDiario",
+                EntidadAfectada = nameof(CierreDiario),
+                RegistroAfectadoId = cierre.Id,
+                DescripcionOperacion = $"Cierre diario oficial {cierre.CodigoCierre} ejecutado para el {fechaJornada:dd/MM/yyyy}. Transacciones: {cierre.TotalTransacciones}. Viva: {cierre.TotalLibrasModalidadViva:N2} lb (RD${cierre.TotalIngresosModalidadViva:N2}). Procesada: {cierre.TotalLibrasModalidadProcesada:N2} lb (RD${cierre.TotalIngresosModalidadProcesada:N2}). Gran Total: {cierre.GranTotalLibrasVendidas:N2} lb / RD${cierre.GranTotalIngresosRD:N2}.",
+                ValoresNuevosJson = JsonSerializer.Serialize(new
+                {
+                    cierre.Id,
+                    cierre.CodigoCierre,
+                    FechaJornada = fechaJornada.ToString("yyyy-MM-dd"),
+                    cierre.TotalTransacciones,
+                    cierre.TotalLibrasModalidadViva,
+                    cierre.TotalIngresosModalidadViva,
+                    cierre.TotalLibrasModalidadProcesada,
+                    cierre.TotalIngresosModalidadProcesada,
+                    cierre.GranTotalLibrasVendidas,
+                    cierre.GranTotalIngresosRD
+                }),
+                EsInalterable = true
+            });
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            var detalleDto = ventasDelDia.Select(v => v.ToResumenCierreItemDto()).ToList();
+            cierre.UsuarioResponsable = usuario;
+            var resumenDto = cierre.ToResumenCierreDto(detalleDto);
+
+            return Resultado<ResumenCierreDiarioDto>.Creado(
+                resumenDto,
+                $"Cierre diario oficial {cierre.CodigoCierre} generado exitosamente. Total: {cierre.TotalTransacciones} ventas por RD${cierre.GranTotalIngresosRD:N2} ({cierre.GranTotalLibrasVendidas:N2} lb).");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al ejecutar el cierre diario para la fecha {Fecha}", dto?.FechaJornada);
+            return Resultado<ResumenCierreDiarioDto>.Falla(
+                "Ocurrió un inconveniente interno al generar el cierre diario.",
+                new() { "No se pudo completar el cierre diario en este momento." },
+                500);
+        }
+    }
+
+    public async Task<Resultado<List<ResumenCierreDiarioDto>>> ObtenerHistorialCierresDiariosAsync(
+        DateTime? fechaInicio = null,
+        DateTime? fechaFin = null,
+        int usuarioId = 1)
+    {
+        try
+        {
+            var (usuario, errorAuth) = await ValidarUsuarioAutorizadoVentasAsync(usuarioId);
+            if (usuario == null)
+            {
+                return Resultado<List<ResumenCierreDiarioDto>>.NoAutorizado(errorAuth!);
+            }
+
+            var query = _context.CierresDiarios
+                .AsNoTracking()
+                .Include(c => c.UsuarioResponsable)
+                .AsQueryable();
+
+            if (fechaInicio.HasValue)
+            {
+                DateTime inicio = fechaInicio.Value.Date;
+                query = query.Where(c => c.FechaJornada >= inicio);
+            }
+
+            if (fechaFin.HasValue)
+            {
+                DateTime finExclusivo = fechaFin.Value.Date.AddDays(1);
+                query = query.Where(c => c.FechaJornada < finExclusivo);
+            }
+
+            var lista = await query
+                .OrderByDescending(c => c.FechaJornada)
+                .Select(c => new ResumenCierreDiarioDto
+                {
+                    CierreDiarioId = c.Id,
+                    CodigoCierre = c.CodigoCierre,
+                    CierreOficialGenerado = true,
+                    FechaJornada = c.FechaJornada,
+                    FechaHoraCierre = c.FechaHoraCierre,
+                    TotalTransacciones = c.TotalTransacciones,
+                    CantidadVentasViva = c.VentasIncluidas.Count(v => v.ModalidadComercial == ModalidadViva),
+                    TotalLibrasModalidadViva = c.TotalLibrasModalidadViva,
+                    TotalIngresosModalidadViva = c.TotalIngresosModalidadViva,
+                    CantidadVentasProcesada = c.VentasIncluidas.Count(v => v.ModalidadComercial != ModalidadViva),
+                    TotalLibrasModalidadProcesada = c.TotalLibrasModalidadProcesada,
+                    TotalIngresosModalidadProcesada = c.TotalIngresosModalidadProcesada,
+                    GranTotalLibrasVendidas = c.GranTotalLibrasVendidas,
+                    GranTotalIngresosRD = c.GranTotalIngresosRD,
+                    Moneda = "RD$",
+                    ObservacionesCuadre = c.ObservacionesCuadre,
+                    UsuarioResponsableId = c.UsuarioResponsableId,
+                    NombreUsuarioResponsable = c.UsuarioResponsable.NombreCompleto
+                })
+                .ToListAsync();
+
+            string mensaje = lista.Count == 0
+                ? "No se encontraron cierres diarios registrados en el rango consultado."
+                : $"Se obtuvieron {lista.Count} cierres diarios oficiales.";
+
+            return Resultado<List<ResumenCierreDiarioDto>>.Ok(lista, mensaje);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al consultar el historial de cierres diarios");
+            return Resultado<List<ResumenCierreDiarioDto>>.Falla(
+                "Ocurrió un inconveniente interno al consultar el historial de cierres diarios.",
+                new() { "No se pudo obtener el listado de cierres diarios." },
+                500);
+        }
     }
 }
