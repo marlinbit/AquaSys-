@@ -117,4 +117,104 @@ public static class AquaSysMapperExtensions
             FechaRegistro = m.FechaCreacion
         };
     }
+
+    // =========================================================================
+    // HU-12: Mappers de Comprobante de Venta y Cierre Diario
+    // =========================================================================
+
+    public const string NombreNegocioPorDefecto = "Pescadería Santana (Finca Santana)";
+    public const string DireccionNegocioPorDefecto = "Colonia Plaza Cacique, Finca Santana, Neyba, Provincia Baoruco, República Dominicana";
+    public const string TelefonoNegocioPorDefecto = "(829) 657-9408";
+
+    public static ComprobanteVentaDto ToComprobanteDto(
+        this Venta venta,
+        ConfiguracionGranja? config = null,
+        bool esCopia = false,
+        DateTime? fechaHoraEmision = null)
+    {
+        return new ComprobanteVentaDto
+        {
+            NombreNegocio = !string.IsNullOrWhiteSpace(config?.NombreComercial)
+                ? config.NombreComercial
+                : NombreNegocioPorDefecto,
+            DireccionNegocio = !string.IsNullOrWhiteSpace(config?.DireccionFisica)
+                ? config.DireccionFisica
+                : DireccionNegocioPorDefecto,
+            TelefonoNegocio = !string.IsNullOrWhiteSpace(config?.TelefonoContacto)
+                ? config.TelefonoContacto
+                : TelefonoNegocioPorDefecto,
+            TipoDocumento = "Comprobante Interno de Despacho (No fiscal / Sin e-CF)",
+            VentaId = venta.Id,
+            FolioUnicoComprobante = venta.FolioUnicoComprobante,
+            FechaHoraVenta = venta.FechaHoraVenta,
+            FechaHoraEmision = fechaHoraEmision ?? DateTime.Now,
+            EsCopia = esCopia,
+            LeyendaImpresion = esCopia ? "Copia" : "Original",
+            NumeroReimpresion = esCopia ? venta.CantidadReimpresiones : 0,
+            CantidadReimpresionesTotales = venta.CantidadReimpresiones,
+            NombreCliente = venta.NombreCliente,
+            TipoVenta = venta.TipoVenta,
+            CodigoEstanque = venta.EstanqueOrigen?.Codigo ?? string.Empty,
+            CodigoLote = venta.LoteOrigen?.CodigoLote ?? string.Empty,
+            ModalidadComercial = venta.ModalidadComercial,
+            LibrasVendidas = venta.LibrasPesadas,
+            PrecioPorLibra = venta.PrecioPorLibra,
+            TotalPagadoRD = venta.TotalPagado,
+            Moneda = "RD$",
+            NombreUsuarioDespacho = venta.UsuarioDespacho?.NombreCompleto ?? "Encargado de Ventas / Despacho",
+            NotaPie = esCopia
+                ? $"COPIA #{venta.CantidadReimpresiones} — Comprobante interno de despacho. Pescadería Santana."
+                : "ORIGINAL — Gracias por su compra en Pescadería Santana. Comprobante interno de despacho."
+        };
+    }
+
+    public static VentaResumenCierreDto ToResumenCierreItemDto(this Venta venta)
+    {
+        return new VentaResumenCierreDto
+        {
+            VentaId = venta.Id,
+            FolioUnicoComprobante = venta.FolioUnicoComprobante,
+            FechaHoraVenta = venta.FechaHoraVenta,
+            NombreCliente = venta.NombreCliente,
+            ModalidadComercial = venta.ModalidadComercial,
+            LibrasPesadas = venta.LibrasPesadas,
+            PrecioPorLibra = venta.PrecioPorLibra,
+            TotalPagadoRD = venta.TotalPagado,
+            CantidadReimpresiones = venta.CantidadReimpresiones
+        };
+    }
+
+    public static ResumenCierreDiarioDto ToResumenCierreDto(
+        this CierreDiario cierre,
+        System.Collections.Generic.List<VentaResumenCierreDto>? detalleVentas = null,
+        int? cantidadVentasViva = null,
+        int? cantidadVentasProcesada = null)
+    {
+        var items = detalleVentas ?? new System.Collections.Generic.List<VentaResumenCierreDto>();
+        int cantViva = cantidadVentasViva ?? items.FindAll(v => string.Equals(v.ModalidadComercial, "Viva", StringComparison.OrdinalIgnoreCase)).Count;
+        int cantProc = cantidadVentasProcesada ?? items.FindAll(v => !string.Equals(v.ModalidadComercial, "Viva", StringComparison.OrdinalIgnoreCase)).Count;
+
+        return new ResumenCierreDiarioDto
+        {
+            CierreDiarioId = cierre.Id > 0 ? cierre.Id : null,
+            CodigoCierre = string.IsNullOrWhiteSpace(cierre.CodigoCierre) ? null : cierre.CodigoCierre,
+            CierreOficialGenerado = cierre.Id > 0,
+            FechaJornada = cierre.FechaJornada.Date,
+            FechaHoraCierre = cierre.Id > 0 ? cierre.FechaHoraCierre : null,
+            TotalTransacciones = cierre.TotalTransacciones,
+            CantidadVentasViva = cantViva,
+            TotalLibrasModalidadViva = cierre.TotalLibrasModalidadViva,
+            TotalIngresosModalidadViva = cierre.TotalIngresosModalidadViva,
+            CantidadVentasProcesada = cantProc,
+            TotalLibrasModalidadProcesada = cierre.TotalLibrasModalidadProcesada,
+            TotalIngresosModalidadProcesada = cierre.TotalIngresosModalidadProcesada,
+            GranTotalLibrasVendidas = cierre.GranTotalLibrasVendidas,
+            GranTotalIngresosRD = cierre.GranTotalIngresosRD,
+            Moneda = "RD$",
+            ObservacionesCuadre = cierre.ObservacionesCuadre,
+            UsuarioResponsableId = cierre.UsuarioResponsableId > 0 ? cierre.UsuarioResponsableId : null,
+            NombreUsuarioResponsable = cierre.UsuarioResponsable?.NombreCompleto,
+            DetalleVentas = items
+        };
+    }
 }

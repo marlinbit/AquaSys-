@@ -41,4 +41,23 @@ public interface IVentaService
     /// HU-11: Cotiza rápidamente el monto total a pagar según libras y modalidad comercial, verificando bandas tarifarias autorizadas (RN-08).
     /// </summary>
     Task<Resultado<ResultadoCotizacionVentaDto>> CotizarVentaAsync(SimularCotizacionVentaDto dto);
+
+    // =========================================================================
+    // HU-12: Comprobante interno de despacho y resumen de cierre diario
+    // =========================================================================
+
+    Task<Resultado<ComprobanteVentaDto>> ObtenerComprobanteVentaAsync(int ventaId, int usuarioId);
+
+    Task<Resultado<ComprobanteVentaDto>> ObtenerComprobantePorFolioAsync(string folio, int usuarioId);
+
+    Task<Resultado<ComprobanteVentaDto>> ReimprimirComprobanteAsync(int ventaId, ReimprimirComprobanteDto dto);
+
+    Task<Resultado<ResumenCierreDiarioDto>> ObtenerResumenCierreDiarioAsync(DateTime? fecha, int usuarioId);
+
+    Task<Resultado<ResumenCierreDiarioDto>> EjecutarCierreDiarioAsync(EjecutarCierreDiarioDto dto);
+
+    Task<Resultado<List<ResumenCierreDiarioDto>>> ObtenerHistorialCierresDiariosAsync(
+        DateTime? fechaInicio = null,
+        DateTime? fechaFin = null,
+        int usuarioId = 1);
 }

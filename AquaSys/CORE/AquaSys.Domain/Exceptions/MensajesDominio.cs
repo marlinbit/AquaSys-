@@ -141,6 +141,25 @@ public static class MensajesDominio
     public static string EstanqueSinBiomasaCosechada(string estanque) =>
         $"El estanque {estanque} no tiene biomasa comercial cosechada disponible para despacho. Debe registrar primero la cosecha (HU-08).";
 
+    // HU-12: Generación e impresión de comprobante de venta y resumen de cierre diario
+    public static string VentaNoEncontrada(int ventaId) =>
+        $"No se encontró la venta #{ventaId} en los registros de despacho.";
+
+    public static string VentaPorFolioNoEncontrada(string folio) =>
+        $"No se encontró ninguna venta asociada al folio de comprobante '{folio}'.";
+
+    public static string VentaNoConfirmadaParaComprobante(int ventaId) =>
+        $"La venta #{ventaId} no se encuentra confirmada o tiene datos incompletos para emitir o reimprimir comprobante (HU-12).";
+
+    public static string AccesoDenegadoVentasYCierre(string rol) =>
+        $"Acceso denegado: El rol '{rol}' no tiene permisos para emitir comprobantes ni gestionar el cierre diario. Requiere rol 'Encargado de Ventas / Despacho' o 'Propietario / Administrador' (RNF-03 / RN-10).";
+
+    public static string SinVentasParaCierreDiario(DateTime fecha) =>
+        $"No se registraron ventas confirmadas para la fecha {fecha:dd/MM/yyyy}. No es posible generar un cierre diario vacío (HU-12).";
+
+    public static string CierreDiarioYaRegistrado(DateTime fecha, string codigoCierre) =>
+        $"Ya existe un cierre diario oficial registrado para la fecha {fecha:dd/MM/yyyy} con el código '{codigoCierre}'. No se permiten cierres duplicados (HU-12).";
+
     // HU-13: Reporte gerencial de rentabilidad neta y conversión alimenticia FCA (RN-09)
     public static string LoteNoEncontrado(int loteId) =>
         $"El lote #{loteId} no existe en los registros de la piscigranja.";

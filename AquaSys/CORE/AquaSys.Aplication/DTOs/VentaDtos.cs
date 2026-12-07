@@ -208,3 +208,212 @@ public class ResultadoCotizacionVentaDto
     [JsonPropertyName("mensaje")]
     public string Mensaje { get; set; } = string.Empty;
 }
+
+// =========================================================================
+// HU-12: GENERACIÓN E IMPRESIÓN DE COMPROBANTE DE VENTA Y CIERRE DIARIO
+// =========================================================================
+
+/// <summary>
+/// HU-12 Escenarios 1 y 2: Comprobante interno de despacho emitido para una venta confirmada.
+/// No constituye factura electrónica e-CF ni requiere integración con DGII.
+/// </summary>
+public class ComprobanteVentaDto
+{
+    [JsonPropertyName("nombreNegocio")]
+    public string NombreNegocio { get; set; } = "Pescadería Santana (Finca Santana)";
+
+    [JsonPropertyName("direccionNegocio")]
+    public string DireccionNegocio { get; set; } = "Colonia Plaza Cacique, Finca Santana, Neyba, Provincia Baoruco, República Dominicana";
+
+    [JsonPropertyName("telefonoNegocio")]
+    public string TelefonoNegocio { get; set; } = "(829) 657-9408";
+
+    [JsonPropertyName("tipoDocumento")]
+    public string TipoDocumento { get; set; } = "Comprobante Interno de Despacho (No fiscal / Sin e-CF)";
+
+    [JsonPropertyName("ventaId")]
+    public int VentaId { get; set; }
+
+    [JsonPropertyName("folioUnicoComprobante")]
+    public string FolioUnicoComprobante { get; set; } = string.Empty;
+
+    [JsonPropertyName("fechaHoraVenta")]
+    public DateTime FechaHoraVenta { get; set; }
+
+    [JsonPropertyName("fechaHoraEmision")]
+    public DateTime FechaHoraEmision { get; set; }
+
+    [JsonPropertyName("esCopia")]
+    public bool EsCopia { get; set; }
+
+    [JsonPropertyName("leyendaImpresion")]
+    public string LeyendaImpresion { get; set; } = "Original";
+
+    [JsonPropertyName("numeroReimpresion")]
+    public int NumeroReimpresion { get; set; }
+
+    [JsonPropertyName("cantidadReimpresionesTotales")]
+    public int CantidadReimpresionesTotales { get; set; }
+
+    [JsonPropertyName("nombreCliente")]
+    public string NombreCliente { get; set; } = string.Empty;
+
+    [JsonPropertyName("tipoVenta")]
+    public string TipoVenta { get; set; } = string.Empty;
+
+    [JsonPropertyName("codigoEstanque")]
+    public string CodigoEstanque { get; set; } = string.Empty;
+
+    [JsonPropertyName("codigoLote")]
+    public string CodigoLote { get; set; } = string.Empty;
+
+    [JsonPropertyName("modalidadComercial")]
+    public string ModalidadComercial { get; set; } = string.Empty;
+
+    [JsonPropertyName("librasVendidas")]
+    public decimal LibrasVendidas { get; set; }
+
+    [JsonPropertyName("precioPorLibra")]
+    public decimal PrecioPorLibra { get; set; }
+
+    [JsonPropertyName("totalPagadoRD")]
+    public decimal TotalPagadoRD { get; set; }
+
+    [JsonPropertyName("moneda")]
+    public string Moneda { get; set; } = "RD$";
+
+    [JsonPropertyName("nombreUsuarioDespacho")]
+    public string NombreUsuarioDespacho { get; set; } = string.Empty;
+
+    [JsonPropertyName("notaPie")]
+    public string NotaPie { get; set; } = "Gracias por su compra en Pescadería Santana. Comprobante interno de despacho.";
+}
+
+/// <summary>
+/// HU-12 Escenario 2: DTO de entrada para solicitar la reimpresión de un comprobante con leyenda "Copia".
+/// </summary>
+public class ReimprimirComprobanteDto
+{
+    [Required(ErrorMessage = "Debe indicar el identificador del usuario que solicita la reimpresión.")]
+    [Range(1, int.MaxValue, ErrorMessage = "El identificador del usuario debe ser mayor a cero.")]
+    [JsonPropertyName("usuarioId")]
+    public int UsuarioId { get; set; } = 3;
+
+    [MaxLength(250, ErrorMessage = "El motivo de reimpresión no puede exceder 250 caracteres.")]
+    [JsonPropertyName("motivo")]
+    public string? Motivo { get; set; }
+}
+
+/// <summary>
+/// HU-12 Escenario 3: DTO de entrada para ejecutar y persistir el cierre diario oficial de ventas.
+/// </summary>
+public class EjecutarCierreDiarioDto
+{
+    [JsonPropertyName("fechaJornada")]
+    public DateTime? FechaJornada { get; set; }
+
+    [MaxLength(400, ErrorMessage = "Las observaciones del cuadre no pueden exceder 400 caracteres.")]
+    [JsonPropertyName("observacionesCuadre")]
+    public string? ObservacionesCuadre { get; set; }
+
+    [Required(ErrorMessage = "Debe indicar el identificador del usuario responsable del cierre diario.")]
+    [Range(1, int.MaxValue, ErrorMessage = "El identificador del usuario responsable debe ser mayor a cero.")]
+    [JsonPropertyName("usuarioResponsableId")]
+    public int UsuarioResponsableId { get; set; } = 3;
+}
+
+/// <summary>
+/// HU-12 Escenario 3: Línea resumida de cada venta incluida en el cuadre diario.
+/// </summary>
+public class VentaResumenCierreDto
+{
+    [JsonPropertyName("ventaId")]
+    public int VentaId { get; set; }
+
+    [JsonPropertyName("folioUnicoComprobante")]
+    public string FolioUnicoComprobante { get; set; } = string.Empty;
+
+    [JsonPropertyName("fechaHoraVenta")]
+    public DateTime FechaHoraVenta { get; set; }
+
+    [JsonPropertyName("nombreCliente")]
+    public string NombreCliente { get; set; } = string.Empty;
+
+    [JsonPropertyName("modalidadComercial")]
+    public string ModalidadComercial { get; set; } = string.Empty;
+
+    [JsonPropertyName("librasPesadas")]
+    public decimal LibrasPesadas { get; set; }
+
+    [JsonPropertyName("precioPorLibra")]
+    public decimal PrecioPorLibra { get; set; }
+
+    [JsonPropertyName("totalPagadoRD")]
+    public decimal TotalPagadoRD { get; set; }
+
+    [JsonPropertyName("cantidadReimpresiones")]
+    public int CantidadReimpresiones { get; set; }
+}
+
+/// <summary>
+/// HU-12 Escenario 3: Resumen consolidado de cierre diario de ventas por modalidad comercial y gran total en RD$.
+/// </summary>
+public class ResumenCierreDiarioDto
+{
+    [JsonPropertyName("cierreDiarioId")]
+    public int? CierreDiarioId { get; set; }
+
+    [JsonPropertyName("codigoCierre")]
+    public string? CodigoCierre { get; set; }
+
+    [JsonPropertyName("cierreOficialGenerado")]
+    public bool CierreOficialGenerado { get; set; }
+
+    [JsonPropertyName("fechaJornada")]
+    public DateTime FechaJornada { get; set; }
+
+    [JsonPropertyName("fechaHoraCierre")]
+    public DateTime? FechaHoraCierre { get; set; }
+
+    [JsonPropertyName("totalTransacciones")]
+    public int TotalTransacciones { get; set; }
+
+    [JsonPropertyName("cantidadVentasViva")]
+    public int CantidadVentasViva { get; set; }
+
+    [JsonPropertyName("totalLibrasModalidadViva")]
+    public decimal TotalLibrasModalidadViva { get; set; }
+
+    [JsonPropertyName("totalIngresosModalidadViva")]
+    public decimal TotalIngresosModalidadViva { get; set; }
+
+    [JsonPropertyName("cantidadVentasProcesada")]
+    public int CantidadVentasProcesada { get; set; }
+
+    [JsonPropertyName("totalLibrasModalidadProcesada")]
+    public decimal TotalLibrasModalidadProcesada { get; set; }
+
+    [JsonPropertyName("totalIngresosModalidadProcesada")]
+    public decimal TotalIngresosModalidadProcesada { get; set; }
+
+    [JsonPropertyName("granTotalLibrasVendidas")]
+    public decimal GranTotalLibrasVendidas { get; set; }
+
+    [JsonPropertyName("granTotalIngresosRD")]
+    public decimal GranTotalIngresosRD { get; set; }
+
+    [JsonPropertyName("moneda")]
+    public string Moneda { get; set; } = "RD$";
+
+    [JsonPropertyName("observacionesCuadre")]
+    public string? ObservacionesCuadre { get; set; }
+
+    [JsonPropertyName("usuarioResponsableId")]
+    public int? UsuarioResponsableId { get; set; }
+
+    [JsonPropertyName("nombreUsuarioResponsable")]
+    public string? NombreUsuarioResponsable { get; set; }
+
+    [JsonPropertyName("detalleVentas")]
+    public List<VentaResumenCierreDto> DetalleVentas { get; set; } = new();
+}

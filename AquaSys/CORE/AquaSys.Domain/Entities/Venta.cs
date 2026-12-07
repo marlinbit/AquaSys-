@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -72,5 +72,32 @@ namespace AquaSys.Domain.Entities;
 
     public int? CierreDiarioId { get; set; }
     public virtual CierreDiario? CierreDiario { get; set; }
+
+    /// <summary>
+    /// HU-12 Escenario 1: Verifica si la venta está confirmada y lista para emisión de comprobante interno.
+    /// </summary>
+    public bool EsAptaParaComprobante() =>
+        ComprobanteEmitido &&
+        !string.IsNullOrWhiteSpace(FolioUnicoComprobante) &&
+        LibrasPesadas > 0m &&
+        TotalPagado > 0m;
+
+    /// <summary>
+    /// HU-12 Escenario 2: Registra una reimpresión del comprobante marcándolo explícitamente como "Copia"
+    /// sin alterar ni duplicar el monto cobrado ni las libras despachadas.
+    /// </summary>
+    public void RegistrarReimpresion(DateTime fechaHoraReimpresion)
+    {
+        if (!EsAptaParaComprobante())
+        {
+            throw new Exceptions.VentaInvalidaException(
+                Exceptions.MensajesDominio.VentaNoConfirmadaParaComprobante(Id));
+        }
+
+        CantidadReimpresiones++;
+        FechaUltimaReimpresion = fechaHoraReimpresion;
+        LeyendaImpresionActual = "Copia";
+        FechaUltimaModificacion = fechaHoraReimpresion;
+    }
 }
 
