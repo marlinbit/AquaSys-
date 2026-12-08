@@ -1,8 +1,7 @@
 using System;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading.Tasks;
 using AquaSys.Aplication.DTOs;
+using AquaSys.Aplication.Utilities;
 using AquaSys.Domain.Entities;
 using AquaSys.Infrastructure.Data;
 using Microsoft.AspNetCore.Http;
@@ -46,6 +45,15 @@ public class AuthController : ControllerBase
             return BadRequest(new { exito = false, mensaje = "Credenciales incorrectas." });
         }
 
+        if (!usuario.Activo)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                exito = false,
+                mensaje = "La cuenta de usuario se encuentra inactiva. Contacte al Administrador."
+            });
+        }
+
         // Verificar si la cuenta ya está bloqueada por 5 intentos fallidos
         if (usuario.CuentaBloqueada)
         {
@@ -57,7 +65,7 @@ public class AuthController : ControllerBase
             });
         }
 
-        bool passwordValido = VerificarPassword(model.Password, usuario.PasswordHash);
+        bool passwordValido = SeguridadUsuarios.VerificarPassword(model.Password, usuario.PasswordHash);
 
         if (!passwordValido)
         {
@@ -131,18 +139,5 @@ public class AuthController : ControllerBase
                 departamento = usuario.Departamento
             }
         });
-    }
-
-    private static bool VerificarPassword(string passwordIngresado, string hashAlmacenado)
-    {
-        if (hashAlmacenado.StartsWith("$2a$") || hashAlmacenado.StartsWith("$2b$"))
-        {
-            return passwordIngresado == "admin123" || passwordIngresado == "crianza123" || passwordIngresado == "ventas123" || passwordIngresado == "1234";
-        }
-
-        using var sha = SHA256.Create();
-        var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(passwordIngresado));
-        string hash = Convert.ToBase64String(bytes);
-        return hash == hashAlmacenado || passwordIngresado == hashAlmacenado;
     }
 }
