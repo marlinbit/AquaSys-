@@ -324,6 +324,11 @@ public class SiembraService : ISiembraService
                 return Resultado<SiembraDetalleDto>.Falla($"No se encontró el lote con identificador #{dto.Id}.");
             }
 
+            if (string.Equals(lote.EstadoLote, EstadoLoteCerrado, StringComparison.OrdinalIgnoreCase))
+            {
+                return Resultado<SiembraDetalleDto>.Falla($"No se puede modificar el lote '{lote.CodigoLote}' porque su ciclo ya se encuentra cerrado ('{EstadoLoteCerrado}').");
+            }
+
             if (dto.PoblacionActual.HasValue)
             {
                 if (dto.PoblacionActual.Value < 0 || dto.PoblacionActual.Value > CapacidadMaximaEstanque)
@@ -331,11 +336,6 @@ public class SiembraService : ISiembraService
                     return Resultado<SiembraDetalleDto>.Falla($"La población debe estar entre 0 y {CapacidadMaximaEstanque:N0} alevines.");
                 }
                 lote.PoblacionActualEstimada = dto.PoblacionActual.Value;
-            }
-
-            if (!string.IsNullOrWhiteSpace(dto.EstadoLote))
-            {
-                lote.EstadoLote = dto.EstadoLote.Trim();
             }
 
             lote.FechaUltimaModificacion = DateTime.Now;

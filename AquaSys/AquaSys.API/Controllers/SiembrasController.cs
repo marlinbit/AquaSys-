@@ -119,7 +119,8 @@ public class SiembrasController : ControllerBase
     }
 
     /// <summary>
-    /// HU-02: Actualiza datos operativos del lote (población actual estimada o estado).
+    /// HU-02: Actualiza datos operativos de un lote activo (población actual estimada u observaciones).
+    /// El estado del ciclo solo cambia automáticamente desde Siembras y Cosechas.
     /// </summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(Resultado<SiembraDetalleDto>), StatusCodes.Status200OK)]
