@@ -193,35 +193,173 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 
-// 2. Configuración de Swagger / OpenAPI con Swashbuckle (ordenado por flujo operativo)
-var ordenControladores = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+// 2. Configuración de Swagger / OpenAPI con Swashbuckle (ordenado por flujo operativo y con Ventas/Comprobantes separados)
+var ordenSecciones = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
 {
-    ["Auth"] = 1,
-    ["Usuarios"] = 2,
-    ["Estanques"] = 3,
-    ["Oxigenacion"] = 4,
-    ["Siembras"] = 5,
-    ["Almacen"] = 6,
-    ["MonitoreoAlmacen"] = 7,
-    ["Dosificacion"] = 8,
-    ["Alimentacion"] = 9,
-    ["Sanidad"] = 10,
-    ["Muestreos"] = 11,
-    ["Cosechas"] = 12,
-    ["Ventas"] = 13,
-    ["Rentabilidad"] = 14,
-    ["Dashboard"] = 15,
-    ["SistemaRespaldos"] = 16
+    ["Catalogo"] = 1,
+    ["Auth"] = 2,
+    ["Usuarios"] = 3,
+    ["Estanques"] = 4,
+    ["Oxigenacion"] = 5,
+    ["Siembras"] = 6,
+    ["Almacen"] = 7,
+    ["MonitoreoAlmacen"] = 8,
+    ["Dosificacion"] = 9,
+    ["Alimentacion"] = 10,
+    ["Sanidad"] = 11,
+    ["Muestreos"] = 12,
+    ["Cosechas"] = 13,
+    ["Ventas"] = 14,
+    ["Comprobantes"] = 15,
+    ["Rentabilidad"] = 16,
+    ["Dashboard"] = 17,
+    ["SistemaRespaldos"] = 18
 };
+
+var ordenEndpoints = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+{
+    // 1. Catalogo
+    ["GET api/Catalogo"] = 1,
+
+    // 2. Auth
+    ["POST api/Auth/login"] = 1,
+
+    // 3. Usuarios
+    ["GET api/Usuarios/catalogo"] = 1,
+    ["GET api/Usuarios"] = 2,
+    ["POST api/Usuarios"] = 3,
+    ["PUT api/Usuarios/{id}"] = 4,
+    ["POST api/Usuarios/{id}/desbloquear"] = 5,
+    ["GET api/Usuarios/auditoria"] = 6,
+
+    // 4. Estanques
+    ["GET api/Estanques"] = 1,
+    ["GET api/Estanques/{id}"] = 2,
+    ["POST api/Estanques/cambiar-estado"] = 3,
+
+    // 5. Oxigenacion
+    ["GET api/Oxigenacion/resumen"] = 1,
+    ["POST api/Oxigenacion/chequeo"] = 2,
+    ["GET api/Oxigenacion/historial"] = 3,
+
+    // 6. Siembras
+    ["POST api/Siembras"] = 1,
+    ["GET api/Siembras"] = 2,
+    ["GET api/Siembras/{id}"] = 3,
+    ["GET api/Siembras/estanque/{estanqueId}"] = 4,
+    ["PUT api/Siembras/{id}"] = 5,
+
+    // 7. Almacen
+    ["GET api/Almacen/stock"] = 1,
+    ["POST api/Almacen/entradas"] = 2,
+    ["GET api/Almacen/entradas"] = 3,
+    ["PUT api/Almacen/entradas/{id}"] = 4,
+    ["DELETE api/Almacen/entradas/{id}"] = 5,
+
+    // 8. MonitoreoAlmacen
+    ["GET api/almacen/monitoreo"] = 1,
+    ["GET api/almacen/monitoreo/alertas"] = 2,
+    ["GET api/almacen/monitoreo/insumo/{insumoId}"] = 3,
+    ["PUT api/almacen/monitoreo/umbral"] = 4,
+
+    // 9. Dosificacion
+    ["GET api/Dosificacion/catalogo-pautas"] = 1,
+    ["GET api/Dosificacion/estanques-resumen"] = 2,
+    ["GET api/Dosificacion/guia/{estanqueId}"] = 3,
+    ["POST api/Dosificacion/simular"] = 4,
+
+    // 10. Alimentacion
+    ["GET api/Alimentacion/pauta-sugerida/{estanqueId}"] = 1,
+    ["POST api/Alimentacion/raciones"] = 2,
+    ["GET api/Alimentacion/raciones"] = 3,
+    ["GET api/Alimentacion/raciones/estanque/{estanqueId}"] = 4,
+    ["GET api/Alimentacion/raciones/lote/{loteId}"] = 5,
+    ["GET api/Alimentacion/consumo-acumulado/{estanqueId}"] = 6,
+    ["PUT api/Alimentacion/raciones/{id}"] = 7,
+    ["DELETE api/Alimentacion/raciones/{id}"] = 8,
+
+    // 11. Sanidad
+    ["GET api/Sanidad/insumos-disponibles"] = 1,
+    ["POST api/Sanidad/aplicaciones"] = 2,
+    ["GET api/Sanidad/historial"] = 3,
+    ["GET api/Sanidad/lote/{loteId}"] = 4,
+    ["DELETE api/Sanidad/aplicaciones/{id}"] = 5,
+
+    // 12. Muestreos
+    ["POST api/Muestreos"] = 1,
+    ["GET api/Muestreos"] = 2,
+    ["GET api/Muestreos/{id}"] = 3,
+    ["GET api/Muestreos/evolucion/estanque/{estanqueId}"] = 4,
+    ["GET api/Muestreos/evolucion/lote/{loteId}"] = 5,
+
+    // 13. Cosechas
+    ["POST api/Cosechas"] = 1,
+    ["GET api/Cosechas"] = 2,
+    ["GET api/Cosechas/{id}"] = 3,
+    ["GET api/Cosechas/lote/{loteId}"] = 4,
+    ["GET api/Cosechas/biomasa-disponible"] = 5,
+
+    // 14. Ventas (HU-11)
+    ["POST api/Ventas/cotizar"] = 1,
+    ["POST api/Ventas"] = 2,
+    ["GET api/Ventas"] = 3,
+    ["GET api/Ventas/{id}"] = 4,
+    ["GET api/Ventas/folio/{folio}"] = 5,
+
+    // 15. Comprobantes y Cierre Diario (HU-12)
+    ["GET api/Ventas/{id}/comprobante"] = 1,
+    ["GET api/Ventas/comprobante/por-folio"] = 2,
+    ["POST api/Ventas/{id}/comprobante/reimprimir"] = 3,
+    ["GET api/Ventas/cierre-diario"] = 4,
+    ["POST api/Ventas/cierre-diario"] = 5,
+    ["GET api/Ventas/cierres-diarios"] = 6,
+
+    // 16. Rentabilidad
+    ["POST api/Rentabilidad/generar"] = 1,
+    ["GET api/Rentabilidad/lote/{loteId}"] = 2,
+    ["GET api/Rentabilidad"] = 3,
+    ["GET api/Rentabilidad/resumen-granja"] = 4,
+
+    // 17. Dashboard
+    ["GET api/Dashboard"] = 1,
+
+    // 18. SistemaRespaldos
+    ["GET api/SistemaRespaldos/estado-operativo"] = 1,
+    ["POST api/SistemaRespaldos/respaldos/generar"] = 2,
+    ["GET api/SistemaRespaldos/respaldos/historial"] = 3,
+    ["GET api/SistemaRespaldos/respaldos/descargar/{id}"] = 4,
+    ["POST api/SistemaRespaldos/sincronizar"] = 5
+};
+
+static string ResolverSeccionSwagger(Microsoft.AspNetCore.Mvc.ApiExplorer.ApiDescription api)
+{
+    var controllerName = api.ActionDescriptor.RouteValues.TryGetValue("controller", out var ctrl) ? ctrl ?? string.Empty : string.Empty;
+    var ruta = api.RelativePath ?? string.Empty;
+
+    if (controllerName.Equals("Ventas", StringComparison.OrdinalIgnoreCase) &&
+        (ruta.Contains("comprobante", StringComparison.OrdinalIgnoreCase) ||
+         ruta.Contains("cierre", StringComparison.OrdinalIgnoreCase)))
+    {
+        return "Comprobantes";
+    }
+
+    return controllerName;
+}
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.TagActionsBy(api => new[] { ResolverSeccionSwagger(api) });
+
     options.OrderActionsBy(api =>
     {
-        var controllerName = api.ActionDescriptor.RouteValues.TryGetValue("controller", out var ctrl) ? ctrl : string.Empty;
-        int orden = !string.IsNullOrEmpty(controllerName) && ordenControladores.TryGetValue(controllerName, out var pos) ? pos : 99;
-        return $"{orden:D2}_{controllerName}_{api.RelativePath}_{api.HttpMethod}";
+        var seccion = ResolverSeccionSwagger(api);
+        int ordenSeccion = !string.IsNullOrEmpty(seccion) && ordenSecciones.TryGetValue(seccion, out var pos) ? pos : 99;
+
+        var claveEndpoint = $"{api.HttpMethod} {api.RelativePath}";
+        int ordenAccion = ordenEndpoints.TryGetValue(claveEndpoint, out var accionPos) ? accionPos : 99;
+
+        return $"{ordenSeccion:D2}_{ordenAccion:D2}_{api.RelativePath}_{api.HttpMethod}";
     });
 });
 
