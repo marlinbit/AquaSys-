@@ -66,7 +66,8 @@ public class CrearSiembraDto
 }
 
 /// <summary>
-/// DTO para actualización de datos operativos o estado del lote.
+/// DTO para actualización de datos operativos del lote activo (población actual estimada y observaciones).
+/// El estado del ciclo del lote solo se gestiona desde Siembras y Cosechas.
 /// </summary>
 public class ActualizarSiembraDto
 {
@@ -78,10 +79,6 @@ public class ActualizarSiembraDto
     [Range(0, 10000, ErrorMessage = "La población actual no puede ser negativa ni superar los 10,000 alevines.")]
     [JsonPropertyName("poblacionActual")]
     public int? PoblacionActual { get; set; }
-
-    [MaxLength(40, ErrorMessage = "El estado no puede superar los 40 caracteres.")]
-    [JsonPropertyName("estadoLote")]
-    public string? EstadoLote { get; set; }
 
     [MaxLength(500, ErrorMessage = "Las observaciones no pueden superar los 500 caracteres.")]
     [JsonPropertyName("observaciones")]
